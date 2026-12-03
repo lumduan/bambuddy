@@ -1085,7 +1085,7 @@ function FolderActionsMenu({ folder, onDelete, onLink, onRename, onMove, onToggl
           const rect = e.currentTarget.getBoundingClientRect();
           setMenuAnchor({ x: rect.left, y: rect.bottom + 4 });
         }}
-        className="p-1 rounded hover:bg-bambu-dark-tertiary"
+        className="p-1 pointer-coarse:p-3 rounded hover:bg-bambu-dark-tertiary"
         title={t('common.actions')}
       >
         <MoreVertical className="w-3.5 h-3.5 text-bambu-gray" />
@@ -1528,7 +1528,8 @@ function FileCard({ file, isSelected, isHighlighted, onSelect, onDelete, onDownl
             const rect = e.currentTarget.getBoundingClientRect();
             setMenuAnchor({ x: rect.left, y: rect.bottom + 4 });
           }}
-          className="p-1.5 rounded bg-bambu-dark-secondary/90 hover:bg-bambu-dark-tertiary"
+          className="p-1.5 pointer-coarse:p-2.5 rounded bg-bambu-dark-secondary/90 hover:bg-bambu-dark-tertiary"
+          aria-label={t('common.actions')}
         >
           <MoreVertical className="w-4 h-4 text-bambu-gray" />
         </button>
@@ -3087,8 +3088,8 @@ export function FileManagerPage() {
             phone (#3295). Next to the title it takes only the room left over
             (flex-1 from zero), so the title is not squeezed to fit it. */}
         <div className="flex flex-wrap items-center sm:justify-end sm:flex-1 gap-2 min-w-0">
-          {/* View mode toggle */}
-          <div className="flex items-center bg-bambu-dark rounded-lg p-1">
+          {/* View mode toggle (touch screens: 32 px buttons instead of 25) */}
+          <div className="flex items-center bg-bambu-dark rounded-lg p-1 pointer-coarse:[&>button]:p-2.5">
             <button
               onClick={() => handleViewModeChange('grid')}
               className={`p-1.5 rounded transition-colors ${

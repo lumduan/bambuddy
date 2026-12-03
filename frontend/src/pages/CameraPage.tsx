@@ -739,7 +739,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
           {!openedAsWindow && (
             <button
               onClick={goBack}
-              className="p-1 -ml-1 hover:bg-bambu-dark-tertiary rounded"
+              className="p-1 -ml-1 pointer-coarse:p-2.5 pointer-coarse:-ml-2.5 hover:bg-bambu-dark-tertiary rounded"
               title={t('common.back')}
               aria-label={t('common.back')}
             >
@@ -924,7 +924,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
           />
 
           {/* Zoom controls */}
-          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 bg-black/60 rounded-lg px-2 py-1.5">
+          <div className="absolute bottom-4 left-4 flex items-center gap-1.5 bg-black/60 rounded-lg px-2 py-1.5 pointer-coarse:[&>button]:p-2.5">
             <button
               onClick={handleZoomOut}
               disabled={zoomLevel <= 1}
