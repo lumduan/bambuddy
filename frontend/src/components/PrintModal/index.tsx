@@ -29,6 +29,7 @@ import { FilamentOverride } from './FilamentOverride';
 import { PlateSelector } from './PlateSelector';
 import { PrinterSelector } from './PrinterSelector';
 import { PrintOptionsPanel } from './PrintOptions';
+import { supportsFirstLayerInspection } from '../../utils/firstLayerInspection';
 import { ScheduleOptionsPanel } from './ScheduleOptions';
 import { VariantCandidates, type VariantCandidate } from './VariantCandidates';
 import { MultiFileModeToggle } from './MultiFileModeToggle';
@@ -668,6 +669,17 @@ export function PrintModal({
     queryKey: ['printer-status', effectivePrinterId],
     queryFn: () => api.getPrinterStatus(effectivePrinterId!),
     enabled: !!effectivePrinterId,
+  });
+
+  // Auto Refill (AMS filament backup) for the one selected printer, like Bambu Studio's send
+  // dialog. A printer setting, applied when toggled; the printer card toggles the same thing.
+  const autoRefillMutation = useMutation({
+    mutationFn: (enabled: boolean) => api.setAmsFilamentBackup(effectivePrinterId!, enabled),
+    onSuccess: (_data, enabled) => {
+      showToast(t(enabled ? 'printers.amsBackup.toastEnabled' : 'printers.amsBackup.toastDisabled'), 'success');
+      queryClient.invalidateQueries({ queryKey: ['printer-status', effectivePrinterId] });
+    },
+    onError: (error) => showToast(error instanceof Error ? error.message : String(error), 'error'),
   });
 
   // Single-printer flow: gate prefer_lowest on this printer's backup state.
@@ -2112,6 +2124,16 @@ export function PrintModal({
     return selectedPrinters.some(id => printers.find(p => p.id === id)?.nozzle_count === 2);
   }, [assignmentMode, targetModel, printers, selectedPrinters, DUAL_NOZZLE_MODELS]);
 
+  // First Layer Inspection only on printers that have it (the X1 series' lidar), as Bambu
+  // Studio shows it; a printer or model we can't place keeps the option.
+  const showLayerInspect = useMemo(() => {
+    const models = assignmentMode === 'model'
+      ? [targetModel]
+      : selectedPrinters.map((id) => printers?.find((p) => p.id === id)?.model ?? null);
+    if (models.length === 0) return true;
+    return models.some((m) => supportsFirstLayerInspection(m) !== false);
+  }, [assignmentMode, targetModel, selectedPrinters, printers]);
+
   return (
     <div
       className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 max-sm:p-0"
@@ -2480,8 +2502,19 @@ export function PrintModal({
               <PrintOptionsPanel
                 options={printOptions}
                 onChange={setPrintOptions}
-                defaultExpanded={!!initialSelectedPrinterIds?.length}
+                defaultExpanded={!!initialSelectedPrinterIds?.length || (assignmentMode === 'printer' && selectedPrinters.length === 1)}
                 showDualNozzleOptions={showDualNozzleOptions}
+                showLayerInspect={showLayerInspect}
+                autoRefill={
+                  assignmentMode === 'printer' && selectedPrinters.length === 1 && printerStatus
+                    ? {
+                        state: typeof printerStatus.ams_filament_backup === 'boolean' ? printerStatus.ams_filament_backup : null,
+                        pending: autoRefillMutation.isPending,
+                        canToggle: hasPermission('printers:control'),
+                        onToggle: (enabled) => autoRefillMutation.mutate(enabled),
+                      }
+                    : undefined
+                }
               />
             )}
 

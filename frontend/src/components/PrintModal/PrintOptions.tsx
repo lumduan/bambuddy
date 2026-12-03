@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Settings, ChevronDown, ChevronUp, Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -36,9 +36,17 @@ export function PrintOptionsPanel({
   onChange,
   defaultExpanded = false,
   showDualNozzleOptions = false,
+  autoRefill,
+  showLayerInspect = true,
 }: PrintOptionsProps) {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  // Opens by itself when the dialog learns it should (one printer chosen, as Bambu Studio shows
+  // these options up front), unless the user has already folded or unfolded it.
+  const userToggled = useRef(false);
+  useEffect(() => {
+    if (defaultExpanded && !userToggled.current) setIsExpanded(true);
+  }, [defaultExpanded]);
 
   // Labels/descriptions reuse the settings.default* namespace — identical strings,
   // already translated across all locales. Only nozzle_offset_cali is new (#1682).
@@ -53,7 +61,9 @@ export function PrintOptionsPanel({
     { key: 'confirm_outcome', label: t('settings.defaultConfirmOutcome'), desc: t('settings.defaultConfirmOutcomeDesc') },
   ];
 
-  const visibleOptions = printOptionsConfig.filter(o => !o.dualNozzleOnly || showDualNozzleOptions);
+  const visibleOptions = printOptionsConfig.filter(
+    o => (!o.dualNozzleOnly || showDualNozzleOptions) && (o.key !== 'layer_inspect' || showLayerInspect),
+  );
 
   const handleToggle = (key: keyof PrintOptionsType, value: boolean) => {
     onChange({ ...options, [key]: value });
@@ -90,7 +100,10 @@ export function PrintOptionsPanel({
     <div className="mb-4">
       <button
         type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
+        onClick={() => {
+          userToggled.current = true;
+          setIsExpanded(!isExpanded);
+        }}
         className="flex items-center gap-2 text-sm text-bambu-gray hover:text-white transition-colors w-full"
       >
         <Settings className="w-4 h-4" />
@@ -152,6 +165,37 @@ export function PrintOptionsPanel({
                 </div>
               </div>
             ),
+          )}
+
+          {autoRefill && (
+            <div className="flex items-center justify-between gap-3" data-testid="print-option-auto-refill">
+              <div>
+                <span className="text-sm text-white">{t('printers.amsBackup.modalTitle')}</span>
+                <p className="text-xs text-bambu-gray">{t('printers.amsBackup.modalHelp')}</p>
+              </div>
+              {autoRefill.state === null ? (
+                <span className="text-xs text-bambu-gray shrink-0">{t('printers.amsBackup.stateUnknown')}</span>
+              ) : (
+                <div className="flex gap-1 shrink-0">
+                  {BOOLEAN_MODES.map((mode) => {
+                    const active = (autoRefill.state ? 'on' : 'off') === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        disabled={!autoRefill.canToggle || autoRefill.pending || active}
+                        onClick={() => autoRefill.onToggle(mode === 'on')}
+                        className={`px-2.5 py-1 text-xs rounded transition-colors disabled:cursor-default ${
+                          active ? CALIBRATION_MODE_ACTIVE[mode] : CALIBRATION_MODE_INACTIVE
+                        } ${!autoRefill.canToggle ? 'opacity-50' : ''}`}
+                      >
+                        {t(`settings.calibrationMode_${mode}`)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
 
           {/* Preheat / heat-soak per-item override (#1468). Defaults to

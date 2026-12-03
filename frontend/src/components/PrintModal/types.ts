@@ -340,6 +340,19 @@ export interface PrintOptionsProps {
   /** Show the dual-nozzle-only options (nozzle offset calibration). Default false.
    *  Pass true when at least one selected printer is dual-nozzle. */
   showDualNozzleOptions?: boolean;
+  /** Bambu Studio's "Auto Refill" (AMS filament backup) for the one selected printer. It is a
+   *  printer setting, so it applies the moment it is toggled, as in Studio. Omit to hide. */
+  autoRefill?: AutoRefillControl;
+  /** Show First Layer Inspection (X1 series only, as in Bambu Studio). Default true. */
+  showLayerInspect?: boolean;
+}
+
+export interface AutoRefillControl {
+  /** The printer's current setting; null = the printer does not report it. */
+  state: boolean | null;
+  pending: boolean;
+  canToggle: boolean;
+  onToggle: (enabled: boolean) => void;
 }
 
 /**
