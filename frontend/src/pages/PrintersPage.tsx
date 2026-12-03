@@ -4748,7 +4748,7 @@ function PrinterCard({
                     >
                       <button
                         type="button"
-                        className="absolute top-0.5 right-0.5 p-0.5 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
+                        className="absolute top-0.5 right-0.5 p-0.5 pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:p-2 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
                         title={t('printers.heaterHistory.openLabel', 'View heater history')}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -4836,7 +4836,7 @@ function PrinterCard({
                     >
                       <button
                         type="button"
-                        className="absolute top-0.5 right-0.5 p-0.5 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
+                        className="absolute top-0.5 right-0.5 p-0.5 pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:p-2 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
                         title={t('printers.heaterHistory.openLabel', 'View heater history')}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -4879,7 +4879,7 @@ function PrinterCard({
                         >
                           <button
                             type="button"
-                            className="absolute top-0.5 right-0.5 p-0.5 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
+                            className="absolute top-0.5 right-0.5 p-0.5 pointer-coarse:top-0 pointer-coarse:right-0 pointer-coarse:p-2 rounded text-bambu-gray hover:text-white hover:bg-white/10 transition-colors"
                             title={t('printers.heaterHistory.openLabel', 'View heater history')}
                             onClick={(e) => {
                               e.stopPropagation();
