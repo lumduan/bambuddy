@@ -768,7 +768,9 @@ export function Layout() {
                   >
                     <CameraLauncher
                       placement="side"
-                      size={expanded ? 'sm' : 'xs'}
+                      // Phone drawer: the header's size (32 px), a 22 px target beside the
+                      // Printers row is easy to miss.
+                      size={isSidebarCompact ? 'md' : expanded ? 'sm' : 'xs'}
                       onAccent={location.pathname === '/'}
                       {...(isSidebarCompact ? {} : { open: cameraListOpen, onOpenChange: setCameraListOpen })}
                     />
