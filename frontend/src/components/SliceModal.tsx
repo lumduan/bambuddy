@@ -1,4 +1,4 @@
-import { Cloud, CloudOff, Cog, Grid2x2, Loader2, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Cloud, CloudOff, Cog, Grid2x2, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -42,10 +42,13 @@ import {
 import {
   buildFilamentNameIndex,
   isConnectedModelPreset,
+  loadedTrays,
+  matchSlotPreset,
   matchedFilamentRefs,
   pickConnectedPrinterPreset,
   printerProfileModel,
   printersOfModel,
+  trayColourHex,
 } from '../utils/sliceLoadedSpools';
 
 // The Slice dialog's two filters (#3172), remembered per browser. Off unless
@@ -889,6 +892,33 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     });
   }, [presetsQuery.data, filamentSlots, selectedPrinterName, compatIndex, filamentFilter, loadedOnlyPresets, loadedPickPresets, loadedFilamentRefs]);
 
+  // A filament auto-picked from a loaded spool brings that spool's colour, as the Pick screen
+  // does and as Bambu Studio's AMS sync does, so the preview and the sliced file show what is
+  // loaded (not the profile's default green). Only for a slot the file gives no colour, and
+  // never over a colour or a profile the user chose for it.
+  useEffect(() => {
+    const data = presetsQuery.data;
+    if (!data || spoolPrinters.length === 0) return;
+    const trays = loadedTrays(spoolPrinters);
+    setFilamentColours((current) => {
+      let changed = false;
+      const next = filamentSlots.map((slot, i) => {
+        const cur = current[i] ?? null;
+        const ref = filamentPresets[i];
+        if (cur || slot.color || !ref || explicitFilamentSlots.current.has(i)) return cur;
+        const tray = trays.find((tr) => {
+          const m = matchSlotPreset(tr, data, filamentNameIndex, selectedPrinterName, compatIndex);
+          return m !== null && m.ref.source === ref.source && m.ref.id === ref.id;
+        });
+        const hex = tray ? trayColourHex(tray) : null;
+        if (!hex) return cur;
+        changed = true;
+        return hex;
+      });
+      return changed ? next : current;
+    });
+  }, [presetsQuery.data, spoolPrinters, filamentPresets, filamentSlots, filamentNameIndex, selectedPrinterName, compatIndex]);
+
   // Drop colour overrides when the slot count changes. A plate switch renumbers
   // the slots, so keeping index-keyed overrides would paint slot 2's colour
   // onto whatever the new plate happens to call slot 2. Same slot count keeps
@@ -1485,6 +1515,10 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
                               })
                             : t('slice.processSettingsUnchanged', 'Preset defaults')}
                       </span>
+                      {/* Below the wide layout the editor folds; the chevron says it opens. */}
+                      {!isWideLayout && (panelOpen
+                        ? <ChevronUp className="w-4 h-4 shrink-0 text-bambu-gray" aria-hidden="true" />
+                        : <ChevronDown className="w-4 h-4 shrink-0 text-bambu-gray" aria-hidden="true" />)}
                     </button>
                     {panelOpen && (
                       <div className="mt-3 border-t border-bambu-dark-tertiary pt-3">

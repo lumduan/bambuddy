@@ -546,14 +546,15 @@ function OptionRow({
         : baselineForDisplay(option, presetValue);
 
   return (
-    <div className="flex items-center gap-2 group" title={option.tooltip}>
-      {/* Label takes the slack; the control group is a fixed width anchored to
+    <div className="flex items-center gap-2 group max-sm:flex-wrap max-sm:gap-y-1" title={option.tooltip}>
+      {/* Phones (< 640px): the label takes its own line and the control fills the one
+          below, so no row runs past the screen. Label takes the slack; the control group is a fixed width anchored to
           the right edge. Fixed widths on the control *and* the unit are what
           keep that column straight — sizing either to content makes each row's
           input land at a different x. */}
       <label
         htmlFor={`slicer-opt-${optionKey}`}
-        className={`flex min-w-0 flex-1 items-center gap-1 text-xs ${disabledBySlicer ? 'text-bambu-gray/40' : 'text-bambu-gray'}`}
+        className={`flex min-w-0 flex-1 items-center gap-1 text-xs max-sm:basis-full ${disabledBySlicer ? 'text-bambu-gray/40' : 'text-bambu-gray'}`}
       >
         {/* Own title: a fixed column truncates more than the old flex-1 label
             did, and the row's title carries the tooltip, not the name. */}
@@ -589,7 +590,7 @@ function OptionRow({
         )}
       </label>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5 max-sm:w-full">
         {/* The "use the file's value" tick comes *before* the control it
             qualifies, as a checkbox that gates a field conventionally does —
             it used to sit past the unit, out at the right edge, reading as
@@ -613,7 +614,7 @@ function OptionRow({
             />
           )}
         </span>
-        <div className="w-40">
+        <div className="w-40 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1">
           <OptionControl
             id={`slicer-opt-${optionKey}`}
             option={option}
@@ -627,7 +628,7 @@ function OptionRow({
             for the longest unit in the schema ("mm/s² or %") — a narrower cap
             truncated those to "mm o...". Rendered even when empty so rows
             without a unit keep the revert button aligned. */}
-        <span className="w-16 shrink-0 whitespace-nowrap text-[0.65rem] text-bambu-gray/60">{unit ?? ''}</span>
+        <span className="w-16 max-sm:w-auto shrink-0 whitespace-nowrap text-[0.65rem] text-bambu-gray/60">{unit ?? ''}</span>
         <button
           type="button"
           onClick={() => onChange(undefined)}
