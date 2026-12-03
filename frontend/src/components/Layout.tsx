@@ -633,7 +633,7 @@ export function Layout() {
           />
           {/* A camera from any page (#2737), beside the bug report. */}
           <div className="ml-auto">
-            <CameraLauncher placement="down" open={cameraListOpen} onOpenChange={setCameraListOpen} />
+            <CameraLauncher placement="down" size="md" open={cameraListOpen} onOpenChange={setCameraListOpen} />
           </div>
           {/* Bug report — the compact-layout home of the floating bubble. */}
           <button
@@ -833,7 +833,7 @@ export function Layout() {
               {/* Top row: icons. 32px each with no gap so seven fit the 239px
                   of an expanded sidebar -- announcements, System, GitHub,
                   shortcuts, theme, password, logout -- without wrapping. */}
-              <div className="flex items-center justify-center flex-wrap [&>a]:p-1.5 [&>button]:p-1.5 [&>span]:p-1.5 [&>div>button]:p-1.5">
+              <div className="flex items-center justify-center flex-wrap [&>a]:p-1.5 [&>button]:p-1.5 [&>span]:p-1.5 [&>div>button]:p-1.5 pointer-coarse:[&>a]:p-2.5 pointer-coarse:[&>button]:p-2.5 pointer-coarse:[&>span]:p-2.5 pointer-coarse:[&>div>button]:p-2.5">
                 {hasSwitchbarPlugs && (
                   <div className="relative">
                     <button
