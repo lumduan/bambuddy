@@ -850,13 +850,23 @@ def listed_ref(aliases: dict[str, PresetRef], ref: PresetRef) -> PresetRef:
 def _loaded_spool_tray(raw: dict, ams_id: int, tray_id: int, saved: SlotPresetMapping | None) -> LoadedSpoolTray:
     exists = raw.get("exists")
     state = raw.get("state")
+    sub_brands = raw.get("tray_sub_brands") or None
+    info_idx = raw.get("tray_info_idx") or None
+    if not sub_brands and info_idx:
+        # An A1's AMS lite reports Bambu's filament id (GFG00) with an empty range name, and
+        # the Slice dialog matches spools to profiles by name: without one it fell back to
+        # "Generic PETG". Name the range the id stands for ("Bambu PETG Basic"), the way Bambu
+        # Studio resolves it; an unknown id stays unnamed.
+        from backend.app.utils.filament_names import BUILTIN_FILAMENT_NAMES
+
+        sub_brands = BUILTIN_FILAMENT_NAMES.get(str(info_idx).strip().upper()) or None
     return LoadedSpoolTray(
         ams_id=ams_id,
         tray_id=tray_id,
         tray_type=raw.get("tray_type") or None,
-        tray_sub_brands=raw.get("tray_sub_brands") or None,
+        tray_sub_brands=sub_brands,
         tray_color=raw.get("tray_color") or None,
-        tray_info_idx=raw.get("tray_info_idx") or None,
+        tray_info_idx=info_idx,
         exists=exists if isinstance(exists, bool) else None,
         state=state if isinstance(state, int) else None,
         saved_preset=(

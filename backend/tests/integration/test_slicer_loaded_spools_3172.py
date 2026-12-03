@@ -258,3 +258,23 @@ class TestFittedNozzles:
         with _patched_status({printer.id: status}):
             response = await async_client.get(URL)
         assert response.json()["printers"][0]["rack"] == []
+
+
+class TestLoadedSpoolsRangeName:
+    """An AMS lite tray with a Bambu filament id but no range name gets the id's name."""
+
+    async def test_names_a_bambu_id_without_a_sub_brand(self, async_client: AsyncClient, printer_factory):
+        printer = await printer_factory(name="A1", model="N2S")
+        trays = [
+            _tray(0, "PETG", tray_info_idx="GFG00", tray_sub_brands=""),
+            _tray(1, "PLA", tray_info_idx="GFA01", tray_sub_brands="PLA Matte"),
+            _tray(2, "PETG", tray_info_idx="GFG99"),
+            _tray(3, "PLA", tray_info_idx="P4d64437", tray_sub_brands=""),
+        ]
+        with _patched_status({printer.id: _status({"ams": [_ams(0, trays)]})}):
+            response = await async_client.get(URL)
+
+        got = [t["tray_sub_brands"] for t in response.json()["printers"][0]["ams"][0]["trays"]]
+        # Named from the id; a reported name is kept; a generic id names its generic profile;
+        # an id that is not Bambu's stays unnamed.
+        assert got == ["Bambu PETG Basic", "PLA Matte", "Generic PETG", None]
