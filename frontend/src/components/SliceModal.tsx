@@ -1123,16 +1123,6 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
   // 3MF from another tool) slices for the printer that is connected, at its fitted nozzle size,
   // as Bambu Studio does, instead of the first profile in the list (which for an A1 was the
   // 0.2 nozzle, and with it a 0.06 mm process).
-  const connectedNozzles = useMemo(
-    () => [
-      ...new Set(
-        loadedPrinters.flatMap((p) =>
-          (p.nozzles ?? []).map((n) => n.diameter).filter((d): d is string => Boolean(d)),
-        ),
-      ),
-    ],
-    [loadedPrinters],
-  );
   useEffect(() => {
     const data = presetsQuery.data;
     // Nor while the file's own settings are in use: that needs the file's printer.
@@ -1140,7 +1130,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     const embedded = findPresetByName(data, 'printer', embeddedPrinter);
     const embeddedPreset = findPreset(data, embedded, 'printer');
     const connected = () => pickConnectedPrinterPreset(
-      data, loadedPrinters.map((p) => p.model), printerModels, printerParents, connectedNozzles,
+      data, loadedPrinters.map((p) => p.model), printerModels, printerParents, loadedPrinters,
     );
     if (printerFilter) {
       const current = findPreset(data, printerPreset, 'printer');
@@ -1161,7 +1151,6 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     printerModels,
     printerParents,
     useEmbedded,
-    connectedNozzles,
   ]);
 
   // Process pre-pick / re-pick (#1325): defaults to a process compatible with
@@ -1188,9 +1177,12 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
   // file's own plate, and so does any plate the user picks.
   useEffect(() => {
     if (explicitBedType.current) return;
-    const bambu = /^bambu lab\b/i.test(selectedPrinterName ?? '');
+    // A stock Bambu profile, a clone of one ("# Bambu Lab ..."), or the user's own profile
+    // that inherits one.
+    const isBambu = (name: string | null | undefined) => /^\s*(#\s*)?bambu lab\b/i.test(name ?? '');
+    const bambu = isBambu(selectedPrinterName) || isBambu(selectedPrinterName ? printerParents[selectedPrinterName] : null);
     setBedType(useEmbedded || !bambu ? null : BAMBU_DEFAULT_BED_TYPE);
-  }, [selectedPrinterName, useEmbedded]);
+  }, [selectedPrinterName, useEmbedded, printerParents]);
 
   // Filament pre-pick: re-runs when the active filament-slot count changes
   // (plate selection, single-plate metadata arriving) or the selected printer
@@ -1267,32 +1259,27 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     });
   }, [presetsQuery.data, filamentSlots, selectedPrinterName, compatIndex, filamentFilter, loadedOnlyPresets, loadedPickPresets, loadedFilamentRefs]);
 
-  // A filament auto-picked from a loaded spool brings that spool's colour, as the Pick screen
-  // does and as Bambu Studio's AMS sync does, so the preview and the sliced file show what is
-  // loaded (not the profile's default green). Only for a slot the file gives no colour, and
-  // never over a colour or a profile the user chose for it.
-  useEffect(() => {
+  // The colour a slot shows and slices with when nobody chose one and the file names none: that
+  // of the loaded spool the slot's profile came from, as the Pick screen and Bambu Studio's AMS
+  // sync do (it was the profile's default #00AE42). Derived, not stored: it follows the profile
+  // the slot has now, and waits for the file's own requirements so a placeholder slot never
+  // lends its colour to the real one.
+  const autoSlotColours = useMemo<(string | null)[]>(() => {
     const data = presetsQuery.data;
-    if (!data || spoolPrinters.length === 0) return;
+    if (!data || spoolPrinters.length === 0 || filamentReqsQuery.isLoading) return filamentSlots.map(() => null);
     const trays = loadedTrays(spoolPrinters);
-    setFilamentColours((current) => {
-      let changed = false;
-      const next = filamentSlots.map((slot, i) => {
-        const cur = current[i] ?? null;
-        const ref = filamentPresets[i];
-        if (cur || slot.color || !ref || explicitFilamentSlots.current.has(i)) return cur;
-        const tray = trays.find((tr) => {
-          const m = matchSlotPreset(tr, data, filamentNameIndex, selectedPrinterName, compatIndex);
-          return m !== null && m.ref.source === ref.source && m.ref.id === ref.id;
-        });
-        const hex = tray ? trayColourHex(tray) : null;
-        if (!hex) return cur;
-        changed = true;
-        return hex;
+    return filamentSlots.map((slot, i) => {
+      const ref = filamentPresets[i];
+      if (slot.color || !ref) return null;
+      const tray = trays.find((tr) => {
+        const m = matchSlotPreset(tr, data, filamentNameIndex, selectedPrinterName, compatIndex);
+        return m !== null && m.ref.source === ref.source && m.ref.id === ref.id;
       });
-      return changed ? next : current;
+      return tray ? trayColourHex(tray) : null;
     });
-  }, [presetsQuery.data, spoolPrinters, filamentPresets, filamentSlots, filamentNameIndex, selectedPrinterName, compatIndex]);
+  }, [presetsQuery.data, spoolPrinters, filamentReqsQuery.isLoading, filamentSlots, filamentPresets, filamentNameIndex, selectedPrinterName, compatIndex]);
+  const slotColour = (slot: PlateFilament, i: number): string =>
+    filamentColours[i] ?? (slot.color || autoSlotColours[i] || slot.color || '');
 
   // Drop colour overrides when the slot count changes. A plate switch renumbers
   // the slots, so keeping index-keyed overrides would paint slot 2's colour
@@ -1350,7 +1337,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
       // profiles that carry one. Sending a placeholder here instead would win
       // that comparison and silently discard the preset's real colour.
       filament_colours: filamentSlots.map(
-        (slot, i) => filamentColours[i] ?? slot.color ?? '',
+        (slot, i) => slotColour(slot, i),
       ),
       ...(mixedEdits.length > 0 ? { mixed_edits: mixedEdits } : {}),
       ...(plate != null ? { plate } : {}),
@@ -1951,7 +1938,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
                         // Shown for every filament slot now that it is editable,
                         // not just multi-color ones: a single-slot STL is exactly
                         // the case with no colour anywhere else to inherit.
-                        swatchColor={filamentColours[idx] ?? slot.color}
+                        swatchColor={slotColour(slot, idx)}
                         swatchColorLabel={t('slice.filamentColour')}
                         onSwatchColorChange={(colour) =>
                           setFilamentColours((current) => {

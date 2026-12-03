@@ -370,7 +370,7 @@ export function SkipObjectsModal({ printerId, isOpen, onClose }: SkipObjectsModa
           <button type="button" onClick={() => setEnlarged(false)} className="absolute right-4 top-4 rounded p-2 text-white/70 hover:text-white">
             <X className="h-6 w-6" />
           </button>
-          <div className="aspect-square max-h-[86dvh] w-full max-w-[86vh]" onClick={(event) => event.stopPropagation()}>
+          <div className="aspect-square max-h-[86dvh] w-full max-w-[86dvh]" onClick={(event) => event.stopPropagation()}>
             {renderPlate(true)}
           </div>
         </div>

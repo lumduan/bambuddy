@@ -13,6 +13,7 @@ import { useCameraViewerId } from '../hooks/useCameraViewerId';
 import { isSideways, useSidewaysBox } from '../hooks/useSidewaysBox';
 import { isStandaloneWebApp, openCameraWindow } from '../utils/camera';
 import { useIsSidebarCompact } from '../hooks/useIsSidebarCompact';
+import { compactHeaderBottom } from '../utils/compactHeader';
 
 export interface EmbeddedCameraViewerProps {
   printerId: number;
@@ -34,9 +35,8 @@ interface CameraState {
   height: number;
 }
 
-// The compact header (56px) holds the camera launcher and the bug report
-// (#2737); a viewer, on every page now, stays below it there.
-const COMPACT_HEADER_HEIGHT = 56;
+// The compact header holds the camera launcher and the bug report (#2737); a viewer, on every
+// page now, stays below it there. 56 px, or more with the iPhone's top inset: measured.
 
 // Below that header and within the window on a phone; worked out when a
 // viewer opens, not at load.
@@ -44,7 +44,7 @@ function defaultState(): CameraState {
   const width = Math.min(400, Math.max(200, window.innerWidth - 16));
   return {
     x: Math.max(0, window.innerWidth - width - 20),
-    y: 64,
+    y: compactHeaderBottom() + 8,
     width,
     height: 300,
   };
@@ -58,7 +58,7 @@ export function EmbeddedCameraViewer({ printerId, printerName, viewerIndex = 0, 
 
   // Printer-specific storage key
   const storageKey = `${STORAGE_KEY_PREFIX}${printerId}`;
-  const minY = useIsSidebarCompact() ? COMPACT_HEADER_HEIGHT : 0;
+  const minY = useIsSidebarCompact() ? compactHeaderBottom() : 0;
 
   // Load saved state or use defaults (offset for new viewers without saved state)
   const loadState = (): CameraState => {
