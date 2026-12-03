@@ -1,5 +1,5 @@
 import { Cloud, CloudOff, Cog, Grid2x2, Loader2, RefreshCw, Search, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -345,6 +345,12 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
   // incompatible with high-temp filaments like ABS / ASA / PC, and the
   // user had no way to switch plates without cloning the preset.
   const [bedType, setBedType] = useState<string | null>(null);
+  // A plate the user (or a saved pipeline) chose is never replaced by the default below.
+  const explicitBedType = useRef(false);
+  const chooseBedType = useCallback((value: string | null) => {
+    explicitBedType.current = true;
+    setBedType(value);
+  }, []);
 
   // "Slice as designed" (#2611). When on, the backend honours the source
   // 3MF's embedded project_settings.config (the designer's own wall count,
@@ -603,6 +609,25 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     if (!onlyLoadedSpools || loadedFilamentRefs.size === 0) return null;
     return (p: UnifiedPreset) => loadedFilamentRefs.has(toRefValue(p));
   }, [onlyLoadedSpools, loadedFilamentRefs]);
+  // The same narrowing whenever a loaded spool matches a profile, filter or
+  // not: Bambu Studio fills its filament list from the AMS, so the auto-pick
+  // starts from what is loaded. The filter still decides what the list shows;
+  // a profile the user picks stays.
+  const loadedPickPresets = useMemo<UnifiedPresetsResponse | null>(() => {
+    const data = presetsQuery.data;
+    if (!data || loadedFilamentRefs.size === 0) return null;
+    const narrow = (by: UnifiedPresetsBySlot): UnifiedPresetsBySlot => ({
+      ...by,
+      filament: by.filament.filter((p) => loadedFilamentRefs.has(toRefValue(p))),
+    });
+    return {
+      ...data,
+      local: narrow(data.local),
+      orca_cloud: narrow(data.orca_cloud),
+      cloud: narrow(data.cloud),
+      standard: narrow(data.standard),
+    };
+  }, [presetsQuery.data, loadedFilamentRefs]);
   // The preset listing with only the loaded spools' filaments, for the
   // auto-pick while that filter is on.
   const loadedOnlyPresets = useMemo<UnifiedPresetsResponse | null>(() => {
@@ -728,18 +753,34 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
   // isn't online moves to one that is — the file's own printer first, when
   // that model is online. The status arrives after the presets, so this runs
   // apart from the pre-pick above. A printer the user chose is left alone.
+  //
+  // Without the filter, a file that names no printer we have a profile for (a plain STL, or a
+  // 3MF from another tool) slices for the printer that is connected, at its fitted nozzle size,
+  // as Bambu Studio does, instead of the first profile in the list (which for an A1 was the
+  // 0.2 nozzle, and with it a 0.06 mm process).
+  const connectedNozzles = useMemo(
+    () => [...new Set(loadedPrinters.flatMap((p) => p.nozzle_diameters ?? []))],
+    [loadedPrinters],
+  );
   useEffect(() => {
     const data = presetsQuery.data;
     // Nor while the file's own settings are in use: that needs the file's printer.
-    if (!data || !printerFilter || explicitPrinter.current || !printerPreset || useEmbedded) return;
-    const current = findPreset(data, printerPreset, 'printer');
-    if (current && printerFilter(current)) return;
+    if (!data || explicitPrinter.current || !printerPreset || useEmbedded) return;
     const embedded = findPresetByName(data, 'printer', embeddedPrinter);
     const embeddedPreset = findPreset(data, embedded, 'printer');
-    const next = embeddedPreset && printerFilter(embeddedPreset)
-      ? embedded
-      : pickConnectedPrinterPreset(data, loadedPrinters.map((p) => p.model), printerModels, printerParents);
-    if (next) setPrinterPreset(next);
+    const connected = () => pickConnectedPrinterPreset(
+      data, loadedPrinters.map((p) => p.model), printerModels, printerParents, connectedNozzles,
+    );
+    if (printerFilter) {
+      const current = findPreset(data, printerPreset, 'printer');
+      if (current && printerFilter(current)) return;
+      const next = embeddedPreset && printerFilter(embeddedPreset) ? embedded : connected();
+      if (next) setPrinterPreset(next);
+      return;
+    }
+    if (embeddedPreset || loadedPrinters.length === 0) return;
+    const next = connected();
+    if (next && (next.source !== printerPreset.source || next.id !== printerPreset.id)) setPrinterPreset(next);
   }, [
     presetsQuery.data,
     printerFilter,
@@ -749,6 +790,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
     printerModels,
     printerParents,
     useEmbedded,
+    connectedNozzles,
   ]);
 
   // Process pre-pick / re-pick (#1325): defaults to a process compatible with
@@ -767,6 +809,17 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
       return pickProcessDefault(data, selectedPrinterName, compatIndex, embeddedProcess);
     });
   }, [presetsQuery.data, selectedPrinterName, compatIndex, embeddedProcess]);
+
+  // Default plate: Bambu Studio starts a Bambu printer on its default plate, which every
+  // Bambu machine profile names ("default_bed_type": "Textured PEI Plate"). Left on "inherit",
+  // the slicer CLI falls back to Cool Plate, and refuses PETG / ABS / ASA / PC on it
+  // ("Plate 1: Cool Plate does not support filament 1"). "Slice as designed" keeps the
+  // file's own plate, and so does any plate the user picks.
+  useEffect(() => {
+    if (explicitBedType.current) return;
+    const bambu = /^bambu lab\b/i.test(selectedPrinterName ?? '');
+    setBedType(useEmbedded || !bambu ? null : BAMBU_DEFAULT_BED_TYPE);
+  }, [selectedPrinterName, useEmbedded]);
 
   // Filament pre-pick: re-runs when the active filament-slot count changes
   // (plate selection, single-plate metadata arriving) or the selected printer
@@ -797,10 +850,24 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
             && filamentFilter !== null
             && !explicitFilamentSlots.current.has(i)
             && !filamentFilter(p);
+          // An auto-pick that isn't loaded gives way to a loaded spool of the
+          // plate's material once the printers' status arrives (it comes after
+          // the presets).
+          const preferLoaded = loadedOnlyPresets ?? loadedPickPresets;
+          const loadedAlternative = p
+            && !explicitFilamentSlots.current.has(i)
+            && preferLoaded !== null
+            && !loadedFilamentRefs.has(toRefValue(p))
+            && (() => {
+              const alt = pickFilamentForSlot(preferLoaded, { type: slot.type, color: slot.color }, selectedPrinterName, compatIndex);
+              const altPreset = findPreset(data, alt ?? null, 'filament');
+              return Boolean(altPreset && !statesDifferentMaterial(altPreset, slot.type));
+            })();
           if (
             p
             && !wrongMaterial
             && !notLoaded
+            && !loadedAlternative
             && presetCompatibility(p, 'filament', selectedPrinterName, compatIndex) !== 'mismatch'
           ) {
             return cur;
@@ -810,8 +877,9 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
         // From the loaded spools first, but only one of the plate's material:
         // the picker falls back to a wrong material when that is all it has,
         // and a loaded PLA is no answer for a PETG slot (#2982).
-        const fromLoaded = loadedOnlyPresets
-          && pickFilamentForSlot(loadedOnlyPresets, required, selectedPrinterName, compatIndex);
+        const loadedSource = loadedOnlyPresets ?? loadedPickPresets;
+        const fromLoaded = loadedSource
+          && pickFilamentForSlot(loadedSource, required, selectedPrinterName, compatIndex);
         const loadedPreset = findPreset(data, fromLoaded ?? null, 'filament');
         if (fromLoaded && loadedPreset && !statesDifferentMaterial(loadedPreset, slot.type)) {
           return fromLoaded;
@@ -819,7 +887,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
         return pickFilamentForSlot(data, required, selectedPrinterName, compatIndex);
       });
     });
-  }, [presetsQuery.data, filamentSlots, selectedPrinterName, compatIndex, filamentFilter, loadedOnlyPresets]);
+  }, [presetsQuery.data, filamentSlots, selectedPrinterName, compatIndex, filamentFilter, loadedOnlyPresets, loadedPickPresets, loadedFilamentRefs]);
 
   // Drop colour overrides when the slot count changes. A plate switch renumbers
   // the slots, so keeping index-keyed overrides would paint slot 2's colour
@@ -940,17 +1008,18 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
   // because the presets query is gated on it; the loader covers both.
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 max-sm:p-0"
       onClick={() => {
         if (!isEnqueuing) onClose();
       }}
     >
       <div
-        className="w-full max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[96rem] max-h-[85dvh] flex flex-col rounded-lg bg-bambu-dark-secondary border border-bambu-dark-tertiary/60"
+        /* Phones (< 640px): a full-screen sheet; header and footer stay put, the body scrolls. */
+        className="w-full max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[96rem] max-h-[85dvh] flex flex-col rounded-lg bg-bambu-dark-secondary border border-bambu-dark-tertiary/60 max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:border-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex-shrink-0 flex items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-bambu-dark-tertiary/40">
+        <div className="flex-shrink-0 flex items-start justify-between gap-3 px-4 pt-4 max-sm:pt-[max(1rem,var(--safe-top))] pb-3 border-b border-bambu-dark-tertiary/40">
           <div className="min-w-0">
             <h3 className="text-white font-medium flex items-center gap-2">
               <Cog className="w-4 h-4" />
@@ -966,7 +1035,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
           <button
             onClick={onClose}
             disabled={isEnqueuing}
-            className="flex-shrink-0 text-bambu-gray hover:text-white transition-colors disabled:opacity-50"
+            className="flex-shrink-0 p-2 -m-2 text-bambu-gray hover:text-white transition-colors disabled:opacity-50"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />
@@ -1051,6 +1120,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
                     explicitPrinter.current = true;
                     setPrinterPreset(listed(picked.printer_preset));
                     setProcessPreset(listed(picked.process_preset));
+                    explicitBedType.current = true;
                     setBedType(picked.bed_type);
                     setFilamentPresets((current) => {
                       const next = current.length > 0 ? [...current] : picked.filament_presets.map(() => null);
@@ -1260,7 +1330,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
                   does. */}
               <BedTypeDropdown
                 value={bedType}
-                onChange={setBedType}
+                onChange={chooseBedType}
                 disabled={isEnqueuing || useEmbedded}
               />
               {/* Layout passes (#2548) — the GUI's "Auto orient" / "Auto
@@ -1462,7 +1532,7 @@ export function SliceModal({ source, onClose, defaultAutoArrange = false }: Slic
         </div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 flex justify-end gap-2 px-4 py-3 border-t border-bambu-dark-tertiary/40">
+        <div className="flex-shrink-0 flex justify-end gap-2 px-4 pt-3 pb-3 max-sm:pb-[max(0.75rem,var(--safe-bottom))] border-t border-bambu-dark-tertiary/40" data-testid="slice-modal-actions">
           <button
             type="button"
             onClick={onClose}
@@ -1618,6 +1688,9 @@ function CloudStatusBanner({
 }
 
 // Build-plate options offered in the SliceModal (#1337). Values are the
+// The plate every Bambu machine profile defaults to (default_bed_type), see the pre-pick.
+const BAMBU_DEFAULT_BED_TYPE = 'Textured PEI Plate';
+
 // `curr_bed_type` names in BambuStudio's and OrcaSlicer's enum
 // (s_keys_map_BedType); the slicer CLI slices any other name as Cool Plate
 // (#3359). Smooth PEI is High Temp Plate there, so it has no entry of its own.

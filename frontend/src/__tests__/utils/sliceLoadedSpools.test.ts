@@ -114,6 +114,26 @@ describe('pickConnectedPrinterPreset', () => {
   });
 });
 
+describe('pickConnectedPrinterPreset: nozzle size', () => {
+  const a1Mini = (size: string) => ({ id: `Bambu Lab A1 mini ${size} nozzle`, name: `Bambu Lab A1 mini ${size} nozzle`, source: 'standard' as const });
+  // Alphabetical, as the listing comes: the 0.2 nozzle first.
+  const data = presets({ standard: { printer: [a1Mini('0.2'), a1Mini('0.4'), a1Mini('0.6')], process: [], filament: [] } });
+
+  it('takes the nozzle the printer reports', () => {
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.6'])?.id).toBe('Bambu Lab A1 mini 0.6 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.40'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+  });
+
+  it('falls back to the 0.4 nozzle, not the first profile in the list', () => {
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS)?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.8'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+  });
+
+  it('ignores an unreadable nozzle value', () => {
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['', 'n/a'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+  });
+});
+
 describe('presetBaseName', () => {
   it('drops the clone prefix and the printer suffix', () => {
     expect(presetBaseName('# Bambu PLA Basic @BBL X1C')).toBe('bambu pla basic');

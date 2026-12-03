@@ -101,27 +101,38 @@ export function isConnectedModelPreset(
 }
 
 /**
- * A printer profile for one of the connected models, for the auto-pick while
- * "only online printers" is on. Prefers the 0.4 nozzle, Bambu's default, as
- * nothing here says which nozzle is fitted.
+ * A printer profile for one of the connected models, for the auto-pick. Prefers
+ * a fitted nozzle size the printers report (`nozzleDiameters`, e.g. "0.4"), then
+ * the 0.4 nozzle, Bambu's default, then any profile of the model.
  */
 export function pickConnectedPrinterPreset(
   data: UnifiedPresetsResponse,
   connectedModels: (string | null)[],
   printerModels: Record<string, string>,
   printerParents: Record<string, string> = {},
+  nozzleDiameters: string[] = [],
 ): PresetRef | null {
+  const wanted = [...new Set([...nozzleDiameters.map(normaliseNozzle).filter(Boolean), '0.4'])];
+  const best: (PresetRef | null)[] = wanted.map(() => null);
   let fallback: PresetRef | null = null;
   for (const source of SLICE_MODAL_TIER_ORDER) {
     for (const preset of data[source].printer) {
       const model = printerProfileModel(preset.name, printerModels, printerParents);
       if (model === null || !connectedModels.some((c) => sameModel(c, model))) continue;
       const ref = { source, id: preset.id };
-      if (/\b0\.4\s*nozzle\b/i.test(preset.name)) return ref;
+      const size = preset.name.match(/\b(\d+(?:\.\d+)?)\s*nozzle\b/i)?.[1];
+      const rank = size ? wanted.indexOf(normaliseNozzle(size)) : -1;
+      if (rank >= 0) best[rank] ??= ref;
       fallback ??= ref;
     }
   }
-  return fallback;
+  return best.find((r) => r !== null) ?? fallback;
+}
+
+/** "0.40" / "0.4" / " 0.4 " -> "0.4"; anything unreadable -> "". */
+function normaliseNozzle(value: string): string {
+  const n = Number.parseFloat(String(value).trim());
+  return Number.isFinite(n) && n > 0 ? String(n) : '';
 }
 
 /** A profile name without its "# " clone prefix and "@printer" suffix, case-folded. */

@@ -717,6 +717,38 @@ describe('SliceModal', () => {
     });
   });
 
+  describe('default plate for Bambu printers', () => {
+    const bedSelect = () =>
+      presetSelects().find((el) => (el as HTMLSelectElement).options[0]?.textContent?.toLowerCase().includes('auto')) as HTMLSelectElement;
+
+    beforeEach(() => {
+      mockApi.getSlicerPresets.mockResolvedValue(makeUnified({ standard: fullThreeTier.standard }));
+      mockApi.sliceLibraryFile.mockResolvedValue({ job_id: 42, status: 'pending', status_url: '/api/v1/slice-jobs/42' });
+    });
+
+    it('starts a stock Bambu printer on Textured PEI, its profile default, and sends it', async () => {
+      renderWithTracker({ source: { kind: 'libraryFile', id: 100, filename: 'Cube.stl' }, onClose: vi.fn() });
+      await waitFor(() => expect(screen.getByText('Bambu Lab X1 Carbon 0.4 nozzle')).toBeDefined());
+      await waitFor(() => expect(bedSelect().value).toBe('Textured PEI Plate'));
+      await userEvent.setup().click(screen.getByRole('button', { name: /^Slice$/ }));
+      await waitFor(() =>
+        expect(mockApi.sliceLibraryFile).toHaveBeenCalledWith(100, expect.objectContaining({ bed_type: 'Textured PEI Plate' })),
+      );
+    });
+
+    it('keeps a plate the user picks, including Auto', async () => {
+      renderWithTracker({ source: { kind: 'libraryFile', id: 100, filename: 'Cube.stl' }, onClose: vi.fn() });
+      await waitFor(() => expect(bedSelect().value).toBe('Textured PEI Plate'));
+      const user = userEvent.setup();
+      await user.selectOptions(bedSelect(), 'Cool Plate');
+      expect(bedSelect().value).toBe('Cool Plate');
+      await user.selectOptions(bedSelect(), bedSelect().options[0].value);
+      await user.click(screen.getByRole('button', { name: /^Slice$/ }));
+      await waitFor(() => expect(mockApi.sliceLibraryFile).toHaveBeenCalled());
+      expect(mockApi.sliceLibraryFile.mock.calls.at(-1)?.[1]).not.toHaveProperty('bed_type');
+    });
+  });
+
   it("sends the slicer's own names for the SuperTack and Smooth PEI plates (#3359)", async () => {
     mockApi.sliceLibraryFile.mockResolvedValue({
       job_id: 42,

@@ -2139,6 +2139,8 @@ export interface LoadedSpoolPrinter {
   // on a dual-nozzle printer, labelled left and right).
   external: LoadedSpoolTray[];
   external_holders: number;
+  // Fitted nozzle diameters ("0.4"); absent from older servers.
+  nozzle_diameters?: string[];
 }
 export interface LoadedSpoolsResponse {
   printers: LoadedSpoolPrinter[];

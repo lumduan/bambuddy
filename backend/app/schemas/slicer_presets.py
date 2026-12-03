@@ -151,6 +151,10 @@ class LoadedSpoolPrinter(BaseModel):
     # How many holders the printer has, loaded or not: two on a dual-nozzle
     # printer, whose holders are labelled left and right.
     external_holders: int = 0
+    # Fitted nozzle diameters as the printer reports them ("0.4"; two on a
+    # dual-nozzle printer), so the slice dialog can default to the matching
+    # printer profile ("Bambu Lab A1 0.4 nozzle") the way Bambu Studio does.
+    nozzle_diameters: list[str] = []
 
 
 class LoadedSpoolsResponse(BaseModel):

@@ -166,8 +166,11 @@ describe('SliceModal — online printers and loaded spools (#3172)', () => {
     const online = (await screen.findByLabelText(/Only printers that are online/)) as HTMLInputElement;
     expect(online.checked).toBe(false);
     expect((screen.getByLabelText(/Only spools that are loaded/) as HTMLInputElement).checked).toBe(false);
-    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Basic @BBL H2D'));
+    // Filters off still auto-picks the loaded spool (PLA Matte, not the list's first PLA
+    // Basic), the way Bambu Studio starts from the AMS; the lists themselves stay complete.
+    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Matte @BBL H2D'));
     expect(optionLabels(selectFor('Printer profile'))).toContain('Bambu Lab X1 Carbon 0.4 nozzle');
+    expect(optionLabels(selectFor('Filament profile'))).toContain('Bambu PLA Basic @BBL H2D');
   });
 
   it('remembers a filter in the browser', async () => {
@@ -297,7 +300,8 @@ describe('SliceModal — online printers and loaded spools (#3172)', () => {
 
   it('fills a row and its colour from a picked slot', async () => {
     renderModal();
-    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Basic @BBL H2D'));
+    // The loaded spool is already the auto-pick; picking its slot must still set profile and colour.
+    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Matte @BBL H2D'));
     fireEvent.click(screen.getByRole('button', { name: /Pick/ }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Loaded spools' });
