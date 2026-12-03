@@ -749,7 +749,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
           <Camera className="w-4 h-4" />
           {printer?.name || `Printer ${id}`}
         </h1>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 pointer-coarse:[&>button]:p-2.5 pointer-coarse:[&>div>button]:px-4 pointer-coarse:[&>div>button]:py-2">
           {/* Mode toggle */}
           <div className="flex bg-bambu-dark rounded p-0.5">
             <button
