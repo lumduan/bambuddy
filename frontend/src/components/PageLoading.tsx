@@ -8,7 +8,7 @@ export function PageLoading({ fullScreen = false }: { fullScreen?: boolean }) {
     <div
       role="status"
       aria-label={t('common.loading')}
-      className={`flex items-center justify-center ${fullScreen ? 'min-h-screen' : 'py-24'}`}
+      className={`flex items-center justify-center ${fullScreen ? 'min-h-dvh' : 'py-24'}`}
     >
       <Loader2 className="w-8 h-8 animate-spin text-bambu-green" />
     </div>

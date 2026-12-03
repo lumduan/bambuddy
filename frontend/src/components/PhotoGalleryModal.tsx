@@ -138,7 +138,7 @@ export function PhotoGalleryModal(props: PhotoGalleryModalProps) {
             src={photoUrl}
             alt={t('photoGallery.photoAlt', { number: currentIndex + 1 })}
             className="max-w-full max-h-full object-contain rounded-lg"
-            style={{ maxHeight: 'calc(100vh - 200px)' }}
+            style={{ maxHeight: 'calc(100dvh - 200px)' }}
           />
 
           {/* Next button */}

@@ -93,7 +93,7 @@ describe('GCodeViewerPage', () => {
   it('gives the viewer pane a height to fill (#2887)', () => {
     // The viewer is `flex-1 min-h-0`, which divides nothing unless this column
     // has a definite height. `h-full` did not provide one -- it resolves against
-    // `<main>`, whose height comes from `flex-1` under a `min-h-screen` root, so
+    // `<main>`, whose height comes from `flex-1` under a `min-h-dvh` root, so
     // the percentage fell through to content and the canvas grew the page it was
     // measured against, without limit. `lg:h-screen` and not `100vh-64px`: there
     // is no top bar on desktop, so subtracting one left an empty band under the

@@ -67,7 +67,7 @@ describe('PreviewModalShell', () => {
     const panel = panelOf();
 
     expect(panel.className).toContain('w-[min(1800px,96vw)]');
-    expect(panel.className).toContain('h-[94vh]');
+    expect(panel.className).toContain('h-[94dvh]');
     expect(panel.className).toContain('rounded-lg');
   });
 

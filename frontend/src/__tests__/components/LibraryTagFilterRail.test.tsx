@@ -66,7 +66,7 @@ describe('LibraryTagFilterRail', () => {
     expect(list.className).toContain('overflow-hidden');
 
     await userEvent.click(screen.getByRole('button', { name: 'Show all (160)' }));
-    expect(list.className).toContain('max-h-[40vh]');
+    expect(list.className).toContain('max-h-[40dvh]');
     expect(list.className).toContain('overflow-y-auto');
 
     await userEvent.click(screen.getByRole('button', { name: 'Show fewer' }));

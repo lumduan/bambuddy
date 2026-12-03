@@ -662,7 +662,7 @@ export function PrinterLocationsPage() {
       )}
 
       {canEdit && !selectingLocations && selectedPrinters.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-bambu-dark border border-bambu-dark-tertiary rounded-xl shadow-2xl px-6 py-4 flex items-center gap-4 z-40">
+        <div className="fixed bottom-[calc(1.5rem_+_var(--safe-bottom))] left-1/2 -translate-x-1/2 max-w-[calc(100vw_-_1rem)] bg-bambu-dark border border-bambu-dark-tertiary rounded-xl shadow-2xl px-6 py-4 flex flex-wrap items-center gap-4 z-40">
           <span className="text-white text-sm">{t('printers.locations.selected', { count: selectedPrinters.size })}</span>
           <Button onClick={() => setMoving({ ids: Array.from(selectedPrinters) })} disabled={busy}>
             <Move className="w-4 h-4 mr-1" />
@@ -675,7 +675,7 @@ export function PrinterLocationsPage() {
       )}
 
       {selectingLocations && selectedLocations.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-bambu-dark border border-bambu-dark-tertiary rounded-xl shadow-2xl px-6 py-4 flex items-center gap-4 z-40">
+        <div className="fixed bottom-[calc(1.5rem_+_var(--safe-bottom))] left-1/2 -translate-x-1/2 max-w-[calc(100vw_-_1rem)] bg-bambu-dark border border-bambu-dark-tertiary rounded-xl shadow-2xl px-6 py-4 flex flex-wrap items-center gap-4 z-40">
           <span className="text-white text-sm">{t('printers.locations.selected', { count: selectedLocations.size })}</span>
           <Button variant="danger" onClick={() => setDeleting(Array.from(selectedLocations))} disabled={busy}>
             <Trash2 className="w-4 h-4 mr-1" />

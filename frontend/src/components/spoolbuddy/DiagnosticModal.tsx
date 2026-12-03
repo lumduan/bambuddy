@@ -88,7 +88,7 @@ export function DiagnosticModal({ type, deviceId, onClose }: DiagnosticModalProp
       onClick={onClose}
     >
       <div
-        className="bg-zinc-800 rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col animate-slide-up"
+        className="bg-zinc-800 rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[80dvh] flex flex-col animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

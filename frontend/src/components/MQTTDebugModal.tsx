@@ -117,7 +117,7 @@ export function MQTTDebugModal({ printerId, printerName, onClose }: MQTTDebugMod
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-      <div className="bg-bambu-dark-secondary rounded-lg max-w-4xl w-full max-h-[85vh] flex flex-col">
+      <div className="bg-bambu-dark-secondary rounded-lg max-w-4xl w-full max-h-[85dvh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
           <div>

@@ -300,7 +300,7 @@ export function PrinterAccessSettings() {
   );
 
   const renderGroupList = () => (
-    <Card className="lg:w-80 shrink-0 flex flex-col lg:max-h-[calc(100vh-14rem)]">
+    <Card className="lg:w-80 shrink-0 flex flex-col lg:max-h-[calc(100dvh-14rem)]">
       <div className="p-3 space-y-2 border-b border-bambu-dark-tertiary">
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-bambu-gray" />

@@ -479,8 +479,8 @@ export function BugReportBubble({ showTrigger = true, open, onOpenChange, onLogg
             ref={modalRef}
             className={`bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 overflow-y-auto ${
               isMobile
-                ? 'rounded-t-2xl max-h-[85vh] pb-[env(safe-area-inset-bottom)]'
-                : 'rounded-lg max-h-[80vh]'
+                ? 'rounded-t-2xl max-h-[85dvh] pb-[env(safe-area-inset-bottom)]'
+                : 'rounded-lg max-h-[80dvh]'
             }`}
           >
             {/* Header */}

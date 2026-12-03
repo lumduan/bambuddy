@@ -119,7 +119,7 @@ export function LibraryTagFilterRail({ tags, selectedIds, onToggle, onClear }: L
             if (!expanded && list && chip.offsetTop + chip.offsetHeight > list.clientHeight) setExpanded(true);
           }}
           className={`relative flex flex-wrap items-center gap-2 ${
-            expanded ? 'max-h-[40vh] overflow-y-auto' : 'max-h-[3.25rem] overflow-hidden'
+            expanded ? 'max-h-[40dvh] overflow-y-auto' : 'max-h-[3.25rem] overflow-hidden'
           }`}
         >
           {unselected.map(tg => (

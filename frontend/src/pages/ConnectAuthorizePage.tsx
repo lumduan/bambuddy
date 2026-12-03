@@ -103,7 +103,7 @@ export function ConnectAuthorizePage() {
   }, [loading, authEnabled]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-bambu-dark p-4">
       <div className="max-w-md w-full space-y-6 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
         {(phase.kind === 'loading' || phase.kind === 'redirecting') && (
           <div className="flex flex-col items-center gap-3 text-bambu-gray" role="status">

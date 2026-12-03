@@ -158,7 +158,7 @@ export function SpoolBuddyQuickMenu({ isOpen, onClose, deviceId, deviceOnline }:
           <div className="w-10 h-1 rounded-full bg-zinc-600" />
         </div>
 
-        <div className="px-4 pb-4 max-h-[80vh] overflow-y-auto">
+        <div className="px-4 pb-4 max-h-[80dvh] overflow-y-auto">
           {/* Printer Power Section */}
           {printerPlugs.length > 0 && (
             <div className="mb-4">

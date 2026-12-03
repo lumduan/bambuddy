@@ -307,7 +307,7 @@ function PresetColumn({ icon, title, presets, emptyText, onSelect }: PresetColum
         <h3 className="text-sm font-medium text-bambu-gray">{title}</h3>
         <span className="text-xs text-bambu-gray-dark">({presets.length})</span>
       </div>
-      <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+      <div className="space-y-1 max-h-[calc(100dvh-320px)] overflow-y-auto pr-1">
         {presets.length === 0 ? (
           <p className="text-xs text-bambu-gray-dark px-3 py-2">{emptyText}</p>
         ) : (
@@ -366,7 +366,7 @@ function OrcaPresetDetailModal({ setting, onClose, t }: OrcaPresetDetailModalPro
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col"
+        className="bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-2xl max-w-4xl w-full max-h-[90dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
