@@ -306,6 +306,26 @@ describe('SliceModal — online printers and loaded spools (#3172)', () => {
     await waitFor(() => expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).toBe('#00ff00'));
   });
 
+  it("lets a file's colour that arrives late win over the spool colour (review finding 1)", async () => {
+    // Presets and loaded spools resolve first; the file's requirements a moment later.
+    let resolveReqs: (v: unknown) => void = () => {};
+    mockApi.getLibraryFileFilamentRequirements.mockReturnValue(new Promise((r) => { resolveReqs = r; }));
+    renderModal();
+    // Presets and loaded spools are in (the printer is picked) while the file is still analysed.
+    await waitFor(() => expect(selectFor('Printer profile').value).not.toBe(''));
+    await waitFor(() => expect(mockApi.getSlicerLoadedSpools).toHaveBeenCalled());
+    resolveReqs({ file_id: 100, filename: 'Cube.stl', plate_id: 1, filaments: [{ slot_id: 1, type: 'PLA', color: '#123456', used_grams: 1, used_meters: 1 }] });
+    await waitFor(() => expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).toBe('#123456'));
+  });
+
+  it('drops the spool colour when the user picks a profile no loaded spool has', async () => {
+    mockApi.getLibraryFileFilamentRequirements.mockResolvedValue({ file_id: 100, filename: 'Cube.stl', plate_id: 1, filaments: [] });
+    renderModal();
+    await waitFor(() => expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).toBe('#00ff00'));
+    fireEvent.change(selectFor('Filament profile'), { target: { value: 'standard:Bambu PLA Basic @BBL H2D' } });
+    await waitFor(() => expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).not.toBe('#00ff00'));
+  });
+
   it("keeps the file's own colour when it names one", async () => {
     renderModal(); // the default file asks for #FF0000 PLA
     await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Matte @BBL H2D'));

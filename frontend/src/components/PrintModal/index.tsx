@@ -677,6 +677,8 @@ export function PrintModal({
     mutationFn: (enabled: boolean) => api.setAmsFilamentBackup(effectivePrinterId!, enabled),
     onSuccess: (_data, enabled) => {
       showToast(t(enabled ? 'printers.amsBackup.toastEnabled' : 'printers.amsBackup.toastDisabled'), 'success');
+      // Both status caches, as the printer card's own toggle does: the card reads 'printerStatus'.
+      queryClient.invalidateQueries({ queryKey: ['printerStatus', effectivePrinterId] });
       queryClient.invalidateQueries({ queryKey: ['printer-status', effectivePrinterId] });
     },
     onError: (error) => showToast(error instanceof Error ? error.message : String(error), 'error'),

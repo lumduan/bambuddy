@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Droplets, Copy, Check, Settings2, Package, Unlink } from 'lucide-react';
 import { isLightColor, resolveSpoolColorName } from '../utils/colors';
 import { buildFilamentBackground, parseStops } from './filamentSwatchHelpers';
+import { compactHeaderBottom } from '../utils/compactHeader';
 
 interface FilamentData {
   vendor: 'Bambu Lab' | 'Generic';
@@ -259,7 +260,7 @@ export function FilamentHoverCard({ data, children, disabled, className = '', sp
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const cardHeight = cardRef.current.offsetHeight;
       const cardWidth = cardRef.current.offsetWidth;
-      const headerHeight = 56;
+      const headerHeight = compactHeaderBottom();
       const spaceAbove = triggerRect.top - headerHeight;
       const spaceBelow = window.innerHeight - triggerRect.bottom;
       const placement: 'top' | 'bottom' =

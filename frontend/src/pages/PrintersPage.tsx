@@ -210,6 +210,7 @@ import { NumberInput } from '../components/NumberInput';
 import { getCurrencySymbol } from '../utils/currency';
 import { useUiSettings } from '../hooks/useUiSettings';
 import { isSlicedLibraryFile, mayBeSlicedFileName } from '../utils/libraryFiles';
+import { compactHeaderBottom } from '../utils/compactHeader';
 
 /** The spool Bambuddy has assigned to a slot the printer reports loaded but
  *  blank: typically one swapped in mid-print after a runout, which the printer
@@ -417,7 +418,7 @@ function NozzleSlotHoverCard({ slot, index, activeStatus, filamentName, children
     if (isVisible && triggerRef.current && cardRef.current) {
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const cardHeight = cardRef.current.offsetHeight;
-      const headerHeight = 56;
+      const headerHeight = compactHeaderBottom();
       const spaceAbove = triggerRect.top - headerHeight;
       const spaceBelow = window.innerHeight - triggerRect.bottom;
       if (spaceAbove < cardHeight + 12 && spaceBelow > spaceAbove) {
@@ -592,7 +593,7 @@ function DualNozzleHoverCard({ leftSlot, rightSlot, activeNozzle, filamentInfo, 
     if (isVisible && triggerRef.current && cardRef.current) {
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const cardHeight = cardRef.current.offsetHeight;
-      const headerHeight = 56;
+      const headerHeight = compactHeaderBottom();
       const spaceAbove = triggerRect.top - headerHeight;
       const spaceBelow = window.innerHeight - triggerRect.bottom;
       if (spaceAbove < cardHeight + 12 && spaceBelow > spaceAbove) {
@@ -1835,7 +1836,7 @@ export function AmsNameHoverCard({
       requestAnimationFrame(() => {
         if (triggerRef.current && cardRef.current) {
           const rect = triggerRef.current.getBoundingClientRect();
-          const spaceAbove = rect.top - 56;
+          const spaceAbove = rect.top - compactHeaderBottom();
           const spaceBelow = window.innerHeight - rect.bottom;
           setPosition(spaceAbove < cardRef.current.offsetHeight + 12 && spaceBelow > spaceAbove ? 'bottom' : 'top');
         }

@@ -101,32 +101,47 @@ export function isConnectedModelPreset(
 }
 
 /**
- * A printer profile for one of the connected models, for the auto-pick. Prefers
- * a fitted nozzle size the printers report (`nozzleDiameters`, e.g. "0.4"), then
- * the 0.4 nozzle, Bambu's default, then any profile of the model.
+ * A printer profile for one of the connected models, for the auto-pick. For each profile the
+ * wanted nozzle sizes are those the connected printers OF ITS MODEL report (an X1C's 0.4 says
+ * nothing about an A1 with a 0.2 fitted), then the 0.4 nozzle, Bambu's default. A profile's
+ * size is read from its name or, for a renamed copy ("My A1"), from its parent's, so tier
+ * order (the user's own profiles first) still decides between profiles of the same size.
  */
 export function pickConnectedPrinterPreset(
   data: UnifiedPresetsResponse,
   connectedModels: (string | null)[],
   printerModels: Record<string, string>,
   printerParents: Record<string, string> = {},
-  nozzleDiameters: string[] = [],
+  connectedPrinters: Pick<LoadedSpoolPrinter, 'model' | 'nozzle_diameters'>[] = [],
 ): PresetRef | null {
-  const wanted = [...new Set([...nozzleDiameters.map(normaliseNozzle).filter(Boolean), '0.4'])];
-  const best: (PresetRef | null)[] = wanted.map(() => null);
+  // rank 0..n-1: a size a printer of the profile's model reports; rank n: the 0.4 default
+  let best: { rank: number; ref: PresetRef } | null = null;
   let fallback: PresetRef | null = null;
   for (const source of SLICE_MODAL_TIER_ORDER) {
     for (const preset of data[source].printer) {
       const model = printerProfileModel(preset.name, printerModels, printerParents);
       if (model === null || !connectedModels.some((c) => sameModel(c, model))) continue;
       const ref = { source, id: preset.id };
-      const size = preset.name.match(/\b(\d+(?:\.\d+)?)\s*nozzle\b/i)?.[1];
-      const rank = size ? wanted.indexOf(normaliseNozzle(size)) : -1;
-      if (rank >= 0) best[rank] ??= ref;
       fallback ??= ref;
+      const fitted = [...new Set(
+        connectedPrinters
+          .filter((p) => sameModel(p.model, model))
+          .flatMap((p) => p.nozzle_diameters ?? [])
+          .map(normaliseNozzle)
+          .filter(Boolean),
+      )];
+      const wanted = [...fitted, ...(fitted.includes('0.4') ? [] : ['0.4'])];
+      const size = nozzleOf(preset.name) || nozzleOf(printerParents[preset.name] ?? '');
+      const rank = size ? wanted.indexOf(size) : -1;
+      if (rank >= 0 && (best === null || rank < best.rank)) best = { rank, ref };
     }
   }
-  return best.find((r) => r !== null) ?? fallback;
+  return best?.ref ?? fallback;
+}
+
+function nozzleOf(name: string): string {
+  const m = name.match(/\b(\d+(?:\.\d+)?)\s*nozzle\b/i);
+  return m ? normaliseNozzle(m[1]) : '';
 }
 
 /** "0.40" / "0.4" / " 0.4 " -> "0.4"; anything unreadable -> "". */

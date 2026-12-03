@@ -349,7 +349,7 @@ export function StreamOverlayPage() {
 
   if (!id) {
     return (
-      <div className="min-h-dvh bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-black flex items-center justify-center">
         <p className="text-white">{t('streamOverlay.invalidPrinterId')}</p>
       </div>
     );
@@ -357,7 +357,7 @@ export function StreamOverlayPage() {
 
   if (!status) {
     return (
-      <div className="min-h-dvh bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-black flex items-center justify-center">
         <p className="text-gray-400">{t('common.loading')}</p>
       </div>
     );
@@ -452,7 +452,7 @@ export function StreamOverlayPage() {
   const dimensions = config.layout ? OVERLAY_DIMENSIONS[config.layout] : null;
   const rotation = printer?.camera_rotation ?? 0;
   const artwork = (
-    <div ref={artworkRef} className="classic-overlay min-h-dvh bg-black relative overflow-hidden" data-layout={config.layout ?? undefined} data-size={config.size}>
+    <div ref={artworkRef} className="classic-overlay min-h-screen bg-black relative overflow-hidden" data-layout={config.layout ?? undefined} data-size={config.size}>
       {/* Camera feed - fullscreen background (optional) */}
       {config.showCamera && (
         <img

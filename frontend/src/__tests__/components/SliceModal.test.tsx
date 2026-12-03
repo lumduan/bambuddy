@@ -736,6 +736,19 @@ describe('SliceModal', () => {
       );
     });
 
+    it('also starts a cloned Bambu profile ("# Bambu Lab ...") on Textured PEI', async () => {
+      mockApi.getSlicerPresets.mockResolvedValue(makeUnified({
+        local: {
+          printer: [{ id: '7', name: '# Bambu Lab X1 Carbon 0.4 nozzle', source: 'local' }],
+          process: [{ id: '8', name: '0.20mm Standard', source: 'local' }],
+          filament: [{ id: '9', name: 'Bambu PLA Basic', source: 'local' }],
+        },
+      }));
+      renderWithTracker({ source: { kind: 'libraryFile', id: 100, filename: 'Cube.stl' }, onClose: vi.fn() });
+      await waitFor(() => expect(screen.getByText('# Bambu Lab X1 Carbon 0.4 nozzle')).toBeDefined());
+      await waitFor(() => expect(bedSelect().value).toBe('Textured PEI Plate'));
+    });
+
     it('keeps a plate the user picks, including Auto', async () => {
       renderWithTracker({ source: { kind: 'libraryFile', id: 100, filename: 'Cube.stl' }, onClose: vi.fn() });
       await waitFor(() => expect(bedSelect().value).toBe('Textured PEI Plate'));

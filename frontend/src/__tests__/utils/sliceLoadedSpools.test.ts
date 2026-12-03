@@ -115,22 +115,44 @@ describe('pickConnectedPrinterPreset', () => {
 });
 
 describe('pickConnectedPrinterPreset: nozzle size', () => {
-  const a1Mini = (size: string) => ({ id: `Bambu Lab A1 mini ${size} nozzle`, name: `Bambu Lab A1 mini ${size} nozzle`, source: 'standard' as const });
+  const prof = (name: string, source: 'standard' | 'local' = 'standard') => ({ id: name, name, source });
+  const a1Mini = (size: string) => prof(`Bambu Lab A1 mini ${size} nozzle`);
   // Alphabetical, as the listing comes: the 0.2 nozzle first.
   const data = presets({ standard: { printer: [a1Mini('0.2'), a1Mini('0.4'), a1Mini('0.6')], process: [], filament: [] } });
+  const at = (...sizes: string[]) => [{ model: 'A1 Mini', nozzle_diameters: sizes }];
 
   it('takes the nozzle the printer reports', () => {
-    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.6'])?.id).toBe('Bambu Lab A1 mini 0.6 nozzle');
-    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.40'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, at('0.6'))?.id).toBe('Bambu Lab A1 mini 0.6 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, at('0.40'))?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
   });
 
   it('falls back to the 0.4 nozzle, not the first profile in the list', () => {
     expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS)?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
-    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['0.8'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, at('0.8'))?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
   });
 
   it('ignores an unreadable nozzle value', () => {
-    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, ['', 'n/a'])?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+    expect(pickConnectedPrinterPreset(data, ['A1 Mini'], MODELS, {}, at('', 'n/a'))?.id).toBe('Bambu Lab A1 mini 0.4 nozzle');
+  });
+
+  it("reads each model's own nozzles: an X1C's 0.4 does not pick an A1 mini 0.4", () => {
+    const both = presets({
+      standard: { printer: [a1Mini('0.2'), a1Mini('0.4'), prof('Bambu Lab X1 Carbon 0.4 nozzle')], process: [], filament: [] },
+    });
+    const printers = [{ model: 'X1C', nozzle_diameters: ['0.4'] }, { model: 'A1 Mini', nozzle_diameters: ['0.2'] }];
+    // The A1 mini profile with its fitted 0.2 outranks the 0.4 default; the X1C 0.4 ties
+    // with it on rank 0 and comes later in the list.
+    expect(pickConnectedPrinterPreset(both, ['X1C', 'A1 Mini'], MODELS, {}, printers)?.id).toBe('Bambu Lab A1 mini 0.2 nozzle');
+  });
+
+  it("keeps the user's own copy of the profile (size from its parent), tier order first", () => {
+    const mine = prof('My A1 mini', 'local');
+    const withLocal = presets({
+      local: { printer: [mine], process: [], filament: [] },
+      standard: { printer: [a1Mini('0.2'), a1Mini('0.4')], process: [], filament: [] },
+    });
+    const parents = { 'My A1 mini': 'Bambu Lab A1 mini 0.4 nozzle' };
+    expect(pickConnectedPrinterPreset(withLocal, ['A1 Mini'], MODELS, parents, at('0.4'))).toEqual({ source: 'local', id: 'My A1 mini' });
   });
 });
 
