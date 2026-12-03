@@ -2893,7 +2893,8 @@ export function QueuePage() {
           Hidden on History/Timeline tabs since they don't apply. */}
       {activeTab === 'queue' && (
         <div className="flex flex-wrap items-center gap-3 mb-6">
-          <div className="inline-flex items-center bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg p-0.5">
+          {/* Touch screens: the two layout buttons 23 -> 34 px high. */}
+          <div className="inline-flex items-center bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg p-0.5 pointer-coarse:[&>button]:py-3">
             <button
               className={`px-3 py-1.5 text-xs sm:text-sm rounded-md transition-colors flex items-center gap-1.5 ${
                 activeLayout === 'position' ? 'bg-bambu-dark-tertiary text-white' : 'text-bambu-gray hover:text-white'
