@@ -298,6 +298,20 @@ describe('SliceModal — online printers and loaded spools (#3172)', () => {
     expect(screen.queryByRole('button', { name: /Pick/ })).toBeNull();
   });
 
+  it("gives a plain model the loaded spool's colour with the auto-pick, as the Pick screen does", async () => {
+    // A model that names no filament (an STL): nothing in the file says which colour.
+    mockApi.getLibraryFileFilamentRequirements.mockResolvedValue({ file_id: 100, filename: 'Cube.stl', plate_id: 1, filaments: [] });
+    renderModal();
+    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Matte @BBL H2D'));
+    await waitFor(() => expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).toBe('#00ff00'));
+  });
+
+  it("keeps the file's own colour when it names one", async () => {
+    renderModal(); // the default file asks for #FF0000 PLA
+    await waitFor(() => expect(selectFor('Filament profile').value).toBe('standard:Bambu PLA Matte @BBL H2D'));
+    expect((screen.getByLabelText('Filament colour') as HTMLInputElement).value).toBe('#ff0000');
+  });
+
   it('fills a row and its colour from a picked slot', async () => {
     renderModal();
     // The loaded spool is already the auto-pick; picking its slot must still set profile and colour.
