@@ -1104,6 +1104,19 @@ _HMS_USER_ACTION_CODES: frozenset[str] = frozenset(
 # "0500_0007", which matches nothing in any catalog.
 HMS_MQTT_VERIFY_FAILED: str = "0500050000010007"
 
+# The developer-mode probe below is a WRITE (an ams_filament_setting that re-sends the external
+# slot's current values). Owners who want Bambuddy to never write to a printer on its own, for
+# example while a print started elsewhere is running, can switch it off:
+#   BAMBUDDY_DEV_MODE_PROBE=off   (also 0 / false / no)
+# developer_mode then stays unknown (None) unless the printer reports "fun" or raises
+# HMS_MQTT_VERIFY_FAILED, which still sets it to False.
+DEV_MODE_PROBE_ENABLED: bool = os.environ.get("BAMBUDDY_DEV_MODE_PROBE", "on").strip().lower() not in (
+    "0",
+    "off",
+    "false",
+    "no",
+)
+
 # Command responses whose content the debug log leaves out (#3531). push_status
 # is the printer's status, arriving every second and logged field by field;
 # project_file carries the download URL of a print, which may be a signed one.
@@ -6644,6 +6657,17 @@ class BambuMQTTClient:
         reset (empty filament) which is also safe.
         """
         if not self._client or not self.state.connected:
+            return
+        if not DEV_MODE_PROBE_ENABLED:
+            # Mark as probed so the status handler does not retry on every message.
+            self._dev_mode_probed = True
+            self._dev_mode_needs_probe = False
+            if not getattr(self, "_dev_mode_probe_skip_logged", False):
+                self._dev_mode_probe_skip_logged = True
+                logger.info(
+                    "[%s] Developer mode probe skipped (BAMBUDDY_DEV_MODE_PROBE=off); developer_mode stays unknown",
+                    self.serial_number,
+                )
             return
         self._dev_mode_probed = True
         self._dev_mode_probe_time = time.monotonic()
