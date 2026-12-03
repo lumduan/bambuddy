@@ -1312,7 +1312,7 @@ export function ConfigureAmsSlotModal({
         </div>
 
         {/* Content */}
-        <div className={`p-4 overflow-y-auto ${fullScreen ? 'flex-1 min-h-0' : 'space-y-4 max-h-[60vh]'}`}>
+        <div className={`p-4 overflow-y-auto ${fullScreen ? 'flex-1 min-h-0' : 'space-y-4 max-h-[60dvh]'}`}>
           {/* Success overlay */}
           {showSuccess && (
             <div className="absolute inset-0 bg-bambu-dark-secondary/95 z-10 flex items-center justify-center rounded-xl">

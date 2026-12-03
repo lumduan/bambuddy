@@ -100,7 +100,7 @@ export function MaintenanceLogModal({ printerId, printerName, onClose }: Mainten
         role="dialog"
         aria-modal="true"
         aria-labelledby="maintenance-log-title"
-        className="bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg w-full max-w-3xl max-h-[85vh] flex flex-col"
+        className="bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg w-full max-w-3xl max-h-[85dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

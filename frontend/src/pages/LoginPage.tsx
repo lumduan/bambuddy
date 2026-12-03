@@ -469,7 +469,7 @@ export function LoginPage() {
     };
 
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-bambu-dark p-4">
         <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
@@ -547,7 +547,7 @@ export function LoginPage() {
   // ---- Render: 2FA step ----
   if (step === '2fa') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-bambu-dark p-4">
         <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
@@ -707,7 +707,7 @@ export function LoginPage() {
 
   // ---- Render: credentials step ----
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bambu-dark p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-bambu-dark p-4">
       <div className="max-w-md w-full space-y-8 p-8 bg-gradient-to-br from-bambu-card to-bambu-dark-secondary rounded-xl border border-bambu-dark-tertiary shadow-lg">
         <div className="text-center">
           <div className="flex items-center justify-center mb-6">

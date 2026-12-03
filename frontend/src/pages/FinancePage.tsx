@@ -86,7 +86,7 @@ function FinanceModal({ title, onClose, children, size = 'md' }: FinanceModalPro
           <h3 className="text-lg font-semibold text-white">{title}</h3>
           <Button size="sm" variant="secondary" onClick={onClose}>{t('common.close', 'Close')}</Button>
         </div>
-        <div className="max-h-[75vh] overflow-auto p-4">{children}</div>
+        <div className="max-h-[75dvh] overflow-auto p-4">{children}</div>
       </div>
     </div>
   );

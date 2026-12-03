@@ -123,7 +123,7 @@ export function ProjectPageModal({ archiveId, archiveName, onClose }: ProjectPag
       className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
       onClick={handleBackdropClick}
     >
-      <div className="bg-bambu-dark-secondary rounded-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-bambu-dark-secondary rounded-xl max-w-4xl w-full max-h-[90dvh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
           <div className="flex items-center gap-3">
@@ -404,7 +404,7 @@ export function ProjectPageModal({ archiveId, archiveName, onClose }: ProjectPag
           <img
             src={withMediaToken(allImages[selectedImageIndex].url)}
             alt={allImages[selectedImageIndex].name}
-            className="max-w-[90vw] max-h-[90vh] object-contain"
+            className="max-w-[90vw] max-h-[90dvh] object-contain"
             onClick={(e) => e.stopPropagation()}
           />
 

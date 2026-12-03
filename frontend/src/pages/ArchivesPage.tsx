@@ -1816,7 +1816,7 @@ function ArchiveCard({
       {/* Timelapse Selection Modal */}
       {showTimelapseSelect && availableTimelapses.length > 0 && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-card-dark rounded-lg max-w-lg w-full max-h-[80vh] flex flex-col">
+          <div className="bg-card-dark rounded-lg max-w-lg w-full max-h-[80dvh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-gray-700">
               <div>
                 <h3 className="text-lg font-semibold text-white">{t('archives.modal.selectTimelapse')}</h3>
@@ -2962,7 +2962,7 @@ function ArchiveListRow({
       {/* Timelapse Selection Modal */}
       {showTimelapseSelect && availableTimelapses.length > 0 && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-card-dark rounded-lg max-w-lg w-full max-h-[80vh] flex flex-col">
+          <div className="bg-card-dark rounded-lg max-w-lg w-full max-h-[80dvh] flex flex-col">
             <div className="flex items-center justify-between p-4 border-b border-gray-700">
               <div>
                 <h3 className="text-lg font-semibold text-white">{t('archives.modal.selectTimelapse')}</h3>
@@ -4071,7 +4071,7 @@ export function ArchivesPage() {
 
       {/* Selection Toolbar */}
       {selectionMode && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-xl px-4 py-3 flex items-center gap-4">
+        <div className="fixed bottom-[calc(1.5rem_+_var(--safe-bottom))] left-1/2 -translate-x-1/2 max-w-[calc(100vw_-_1rem)] z-40 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-xl px-4 py-3 flex flex-wrap items-center gap-4">
           <Button variant="secondary" size="sm" onClick={clearSelection}>
             <X className="w-4 h-4" />
             Close

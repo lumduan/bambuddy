@@ -108,7 +108,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-dvh flex items-center justify-center">Loading...</div>;
   }
 
   // A stored sign-in the server couldn't check yet: wait here, so a kiosk
@@ -134,7 +134,7 @@ export function PermissionRoute({ permission, children }: { permission: string |
   const location = useLocation();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-dvh flex items-center justify-center">Loading...</div>;
   }
 
   if (authUnconfirmed) {
@@ -163,7 +163,7 @@ function SetupRoute({ children }: { children: React.ReactNode }) {
   const { authEnabled, loading } = useAuth();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-dvh flex items-center justify-center">Loading...</div>;
   }
 
   // If auth is already enabled, redirect to login

@@ -8,7 +8,7 @@ import type { PreviewFullscreen } from '../hooks/usePreviewFullscreen';
 // for a window the user opened precisely to look at something closely.
 // min() keeps the panel off the edges on a laptop and stops it stretching to
 // a wall of pixels on an ultrawide.
-export const PREVIEW_PANEL_SIZE_CLASS = 'w-[min(1800px,96vw)] h-[94vh]';
+export const PREVIEW_PANEL_SIZE_CLASS = 'w-[min(1800px,96vw)] h-[94dvh]';
 
 // Header icon buttons of every preview.
 export const previewIconButtonClass =

@@ -245,7 +245,7 @@ export function AmsBackupModal({
       data-testid="ams-backup-modal"
     >
       <div
-        className="rounded-xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-xl flex flex-col"
+        className="rounded-xl w-full max-w-2xl max-h-[90dvh] overflow-hidden shadow-xl flex flex-col"
         style={{ backgroundColor: modalBg }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"

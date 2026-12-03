@@ -31,7 +31,7 @@ export function CameraPage() {
   const [poppedIn, setPoppedIn] = useState(false);
   if (poppedIn) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-black flex items-center justify-center p-4">
         <p className="text-white text-center">{t('camera.poppedIn')}</p>
       </div>
     );
@@ -724,7 +724,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
 
   if (!id) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-dvh bg-black flex items-center justify-center">
         <p className="text-white">{t('camera.invalidPrinterId')}</p>
       </div>
     );
@@ -732,10 +732,10 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
 
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-black flex flex-col">
+    <div ref={containerRef} className="min-h-dvh bg-black flex flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary">
-        <h1 className="text-sm font-medium text-white flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-bambu-dark-secondary border-b border-bambu-dark-tertiary">
+        <h1 className="min-w-0 text-sm font-medium text-white flex items-center gap-2">
           {!openedAsWindow && (
             <button
               onClick={goBack}
@@ -749,7 +749,7 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
           <Camera className="w-4 h-4" />
           {printer?.name || `Printer ${id}`}
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {/* Mode toggle */}
           <div className="flex bg-bambu-dark rounded p-0.5">
             <button

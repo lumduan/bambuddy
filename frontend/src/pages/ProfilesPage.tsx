@@ -422,7 +422,7 @@ function ScrollToTop() {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-24 right-6 p-3 bg-bambu-green hover:bg-bambu-green-light text-white rounded-full shadow-lg shadow-bambu-green/25 transition-all z-40"
+      className="fixed bottom-[calc(6rem_+_var(--safe-bottom))] right-6 p-3 bg-bambu-green hover:bg-bambu-green-light text-white rounded-full shadow-lg shadow-bambu-green/25 transition-all z-40"
       aria-label="Scroll to top"
     >
       <ArrowUp className="w-5 h-5" />
@@ -600,7 +600,7 @@ function PresetDetailModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <Card className="w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
         <CardContent className="p-0 flex flex-col min-h-0 flex-1">
           {/* Header */}
           <div className="flex-shrink-0 flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
@@ -868,7 +868,7 @@ function TemplatesModal({
         </div>
       )}
 
-      <Card className="w-full max-w-2xl max-h-[80vh] flex flex-col">
+      <Card className="w-full max-w-2xl max-h-[80dvh] flex flex-col">
         <CardContent className="p-0 flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
@@ -1153,7 +1153,7 @@ function DiffModal({
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
+      <Card className="w-full max-w-4xl max-h-[85dvh] flex flex-col overflow-hidden">
         <CardContent className="p-0 flex flex-col min-h-0 flex-1">
           {/* Header */}
           <div className="flex-shrink-0 flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
@@ -1771,7 +1771,7 @@ function CreatePresetModal({
         />
       )}
 
-      <Card className="w-full max-w-6xl max-h-[90vh] flex flex-col overflow-y-auto">
+      <Card className="w-full max-w-6xl max-h-[90dvh] flex flex-col overflow-y-auto">
         <CardContent className="p-0 flex flex-col h-full">
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
@@ -2726,7 +2726,7 @@ function CloudProfilesView({
                 ({filteredPresets.filter(p => p.type === 'filament').length})
               </span>
             </div>
-            <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-[calc(100dvh-320px)] overflow-y-auto pr-1">
               {filteredPresets
                 .filter(p => p.type === 'filament')
                 .map((preset) => (
@@ -2757,7 +2757,7 @@ function CloudProfilesView({
                 ({filteredPresets.filter(p => p.type === 'process').length})
               </span>
             </div>
-            <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-[calc(100dvh-320px)] overflow-y-auto pr-1">
               {filteredPresets
                 .filter(p => p.type === 'process')
                 .map((preset) => (
@@ -2788,7 +2788,7 @@ function CloudProfilesView({
                 ({filteredPresets.filter(p => p.type === 'printer').length})
               </span>
             </div>
-            <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-[calc(100dvh-320px)] overflow-y-auto pr-1">
               {filteredPresets
                 .filter(p => p.type === 'printer')
                 .map((preset) => (

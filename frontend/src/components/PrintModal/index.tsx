@@ -2114,7 +2114,7 @@ export function PrintModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 max-sm:p-0"
       onClick={isSubmitting ? undefined : onClose}
     >
       {/* 4xl rather than the 2xl this was: the filament rows carry the most
@@ -2124,12 +2124,14 @@ export function PrintModal({
           "Bamb..." (#1784). 4xl is 896px, so it still fits a 1024-wide laptop
           with the surrounding padding, and `w-full` keeps it fluid below that. */}
       <Card
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+        /* Phones (< 640px): a full-screen sheet; the title bar and the Cancel / Print bar stay
+           on screen while the form scrolls, clear of the notch and the home indicator. */
+        className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:border-0"
         onClick={(e) => e.stopPropagation()}
       >
         <CardContent className="p-0">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-bambu-dark-tertiary">
+          <div className="sticky top-0 z-10 flex items-center justify-between p-4 max-sm:pt-[max(1rem,var(--safe-top))] bg-bambu-dark-secondary border-b border-bambu-dark-tertiary">
             <div className="flex items-center gap-2">
               <TitleIcon className="w-5 h-5 text-bambu-green" />
               <h2 className="text-lg font-semibold text-white">{modalConfig.title}</h2>
@@ -2589,10 +2591,10 @@ export function PrintModal({
               </p>
             )}
 
-            {/* Actions */}
-            <div className="flex gap-3 pt-2">
+            {/* Actions: pinned to the bottom of the scrolling dialog so Print is always reachable */}
+            <div className="sticky bottom-0 z-10 -mx-4 -mb-4 px-4 pt-3 pb-4 max-sm:pb-[max(1rem,var(--safe-bottom))] flex gap-3 bg-bambu-dark-secondary border-t border-bambu-dark-tertiary" data-testid="print-modal-actions">
               <Button type="button" variant="secondary" onClick={onClose} className="flex-1" disabled={isSubmitting}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button
                 type="submit"

@@ -1222,7 +1222,7 @@ export function CoverImage({
             <img
               src={cacheBustedUrl}
               alt={t('printers.printPreview')}
-              className="max-w-full max-h-[80vh] rounded-lg shadow-2xl"
+              className="max-w-full max-h-[80dvh] rounded-lg shadow-2xl"
             />
             {printName && (
               <p className="text-white text-center mt-4 text-lg">{printName}</p>
@@ -8117,7 +8117,7 @@ export function AddPrinterModal({
       className="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 p-4 overflow-y-auto"
       onClick={onClose}
     >
-      <Card className="w-full max-w-md my-auto max-h-[calc(100vh-2rem)] overflow-y-auto" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+      <Card className="w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
         <CardContent>
           <h2 className="text-xl font-semibold mb-4">{t('printers.addPrinter')}</h2>
 
@@ -8824,7 +8824,7 @@ function EditPrinterModal({
       className="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-50 p-4 overflow-y-auto"
       onClick={onClose}
     >
-      <Card className="w-full max-w-md my-auto max-h-[calc(100vh-2rem)] overflow-y-auto" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+      <Card className="w-full max-w-md my-auto max-h-[calc(100dvh-2rem)] overflow-y-auto" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
         <CardContent>
           <h2 className="text-xl font-semibold mb-4">{t('printers.editPrinter')}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -10402,7 +10402,7 @@ export function PrintersPage() {
         <button
           type="button"
           onClick={returnToCompactCards}
-          className={`fixed bottom-5 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-xl transition-colors ${accentButtonClass}`}
+          className={`fixed bottom-[calc(1.25rem_+_var(--safe-bottom))] left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium shadow-xl transition-colors ${accentButtonClass}`}
           title={t('common.back', 'Back')}
         >
           <ArrowLeft className="w-4 h-4" />

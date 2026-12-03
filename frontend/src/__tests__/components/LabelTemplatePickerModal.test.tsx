@@ -379,7 +379,7 @@ describe('LabelTemplatePickerModal', () => {
   });
 
   it('offers every template and keeps the footer reachable (#1230)', () => {
-    // #1230: the modal outgrew max-h-[90vh] and clipped its footer. The body
+    // #1230: the modal outgrew max-h-[90dvh] and clipped its footer. The body
     // between header and footer is the part that scrolls, the spool list can
     // shrink (min-h-0), and the template choice is a single select.
     const { container } = render(
@@ -403,7 +403,7 @@ describe('LabelTemplatePickerModal', () => {
       'custom',
     ]);
     expect(screen.getByRole('button', { name: /Cancel/i })).toBeInTheDocument();
-    expect(screen.getByTestId('label-template-picker-panel')).toHaveClass('max-h-[90vh]');
+    expect(screen.getByTestId('label-template-picker-panel')).toHaveClass('max-h-[90dvh]');
 
     const spoolListScroller = container.querySelector('div.flex-1.overflow-y-auto');
     expect(spoolListScroller).not.toBeNull();

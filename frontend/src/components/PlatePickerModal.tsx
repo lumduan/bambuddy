@@ -18,7 +18,7 @@ export function PlatePickerModal({ plates, onSelect, onClose }: PlatePickerModal
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-lg bg-bambu-dark-secondary border border-bambu-dark-tertiary/60"
+        className="w-full max-w-3xl max-h-[85dvh] flex flex-col rounded-lg bg-bambu-dark-secondary border border-bambu-dark-tertiary/60"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

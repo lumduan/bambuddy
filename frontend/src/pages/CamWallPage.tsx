@@ -161,7 +161,7 @@ export function CamWallPage() {
 
   if (!kiosk && authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bambu-dark text-bambu-gray">
+      <div className="flex min-h-dvh items-center justify-center bg-bambu-dark text-bambu-gray">
         {t('common.loading')}
       </div>
     );
@@ -181,7 +181,7 @@ export function CamWallPage() {
 
   if (query.isError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-bambu-dark p-6 text-center">
+      <div className="flex min-h-dvh items-center justify-center bg-bambu-dark p-6 text-center">
         <p className="max-w-md text-sm text-red-400">
           {kiosk ? t('printers.camWall.page.tokenRejected') : t('printers.camWall.page.loadFailed')}
         </p>
@@ -190,7 +190,7 @@ export function CamWallPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bambu-dark p-4">
+    <div className="min-h-dvh bg-bambu-dark p-4">
       <CameraWall
         printers={printers}
         maxLive={maxLive}

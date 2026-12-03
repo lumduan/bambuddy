@@ -243,7 +243,7 @@ export function SkipObjectsModal({ printerId, isOpen, onClose }: SkipObjectsModa
       >
         <div className="absolute inset-0 bg-black/55" />
         <section
-          className="relative z-10 flex max-h-[88vh] w-full max-w-[980px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-2xl dark:border-bambu-dark-tertiary dark:bg-bambu-dark"
+          className="relative z-10 flex max-h-[88dvh] w-full max-w-[980px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-2xl dark:border-bambu-dark-tertiary dark:bg-bambu-dark"
           onClick={(event) => event.stopPropagation()}
           aria-label={t('printers.skipObjects.title')}
         >
@@ -370,7 +370,7 @@ export function SkipObjectsModal({ printerId, isOpen, onClose }: SkipObjectsModa
           <button type="button" onClick={() => setEnlarged(false)} className="absolute right-4 top-4 rounded p-2 text-white/70 hover:text-white">
             <X className="h-6 w-6" />
           </button>
-          <div className="aspect-square max-h-[86vh] w-full max-w-[86vh]" onClick={(event) => event.stopPropagation()}>
+          <div className="aspect-square max-h-[86dvh] w-full max-w-[86vh]" onClick={(event) => event.stopPropagation()}>
             {renderPlate(true)}
           </div>
         </div>

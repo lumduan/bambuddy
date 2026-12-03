@@ -96,7 +96,7 @@ export function ColumnConfigModal({ isOpen, onClose, columns, defaultColumns, on
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <Card className="w-full max-w-md max-h-[80vh] flex flex-col" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+      <Card className="w-full max-w-md max-h-[80dvh] flex flex-col" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
         <CardContent className="p-6 flex flex-col min-h-0">
           {/* Header */}
           <h3 className="text-lg font-semibold text-white mb-2">{t('inventory.configureColumns')}</h3>

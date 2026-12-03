@@ -1010,7 +1010,7 @@ export function MakerworldPage({ embedded = false }: { embedded?: boolean } = {}
           <img
             src={proxyCdn(lightbox.images[lightbox.index].url)}
             alt={lightbox.images[lightbox.index].name}
-            className="max-w-[90vw] max-h-[90vh] object-contain"
+            className="max-w-[90vw] max-h-[90dvh] object-contain"
             onClick={(e) => e.stopPropagation()}
           />
           {lightbox.images.length > 1 && (

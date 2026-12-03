@@ -136,7 +136,7 @@ export function PhotoGalleryModal(props: PhotoGalleryModalProps) {
             src={photoUrl}
             alt={`Photo ${currentIndex + 1}`}
             className="max-w-full max-h-full object-contain rounded-lg"
-            style={{ maxHeight: 'calc(100vh - 200px)' }}
+            style={{ maxHeight: 'calc(100dvh - 200px)' }}
           />
 
           {/* Next button */}

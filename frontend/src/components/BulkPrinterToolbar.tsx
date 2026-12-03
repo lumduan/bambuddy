@@ -118,7 +118,7 @@ export function BulkPrinterToolbar({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-xl px-4 py-3 flex items-center gap-3 flex-wrap">
+    <div className="fixed bottom-[calc(1.5rem_+_var(--safe-bottom))] left-1/2 -translate-x-1/2 max-w-[calc(100vw_-_1rem)] z-40 bg-bambu-dark-secondary border border-bambu-dark-tertiary rounded-lg shadow-xl px-4 py-3 flex items-center gap-3 flex-wrap">
       {/* Close */}
       <Button variant="secondary" size="sm" onClick={onClose}>
         <X className="w-4 h-4" />
