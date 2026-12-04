@@ -122,7 +122,7 @@ from backend.app.utils.filename import (
     validate_print_filename,
 )
 from backend.app.utils.library_paths import library_photos_dir, remove_library_photos_dir
-from backend.app.utils.printer_models import is_gcode_compatible
+from backend.app.utils.printer_models import is_gcode_compatible, pinned_printer_mismatch
 from backend.app.utils.safe_path import PathTraversalError, assert_under, safe_join_under
 from backend.app.utils.slicer_strings import first_slicer_string
 from backend.app.utils.threemf_tools import (
@@ -3264,6 +3264,7 @@ async def add_files_to_queue(
     if request.printer_id is not None and target_model_norm:
         raise HTTPException(400, "Cannot specify both printer_id and target_model")
 
+    printer_row = None
     if request.printer_id is not None:
         printer_scope.ensure(request.printer_id)
         printer_row = (await db.execute(select(Printer).where(Printer.id == request.printer_id))).scalar_one_or_none()
@@ -3397,6 +3398,15 @@ async def add_files_to_queue(
             # when some active printer answers to it.
             item_printer_id = request.printer_id
             item_target_model: str | None = None
+            # A named printer has to suit the file too (#2578, pinned): G-code
+            # for another model runs that model's start sequence on this one.
+            if printer_row is not None:
+                mismatch = pinned_printer_mismatch(
+                    (lib_file.file_metadata or {}).get("sliced_for_model"), printer_row.model, printer_row.name
+                )
+                if mismatch:
+                    errors.append(AddToQueueError(file_id=file_id, filename=lib_file.filename, error=mismatch))
+                    continue
             if item_printer_id is None:
                 if target_model_norm:
                     sliced_for = (lib_file.file_metadata or {}).get("sliced_for_model")

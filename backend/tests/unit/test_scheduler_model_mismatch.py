@@ -230,3 +230,80 @@ async def test_legacy_item_without_metadata_reaches_the_matcher(queue_db):
     finder.assert_awaited_once()
     item = await _get_item(queue_db, item_id)
     assert item.status == "pending"
+
+
+# ---------------------------------------------------------------------------
+# A job pinned to one printer gets the same gate
+# ---------------------------------------------------------------------------
+
+
+def test_pinned_printer_mismatch_message():
+    from backend.app.utils.printer_models import pinned_printer_mismatch
+
+    reason = pinned_printer_mismatch("P1P", "A1", "Workshop A1")
+    assert reason is not None
+    assert "sliced for P1P" in reason
+    assert "Workshop A1 (A1)" in reason
+    assert "slice it again for the A1" in reason
+    # Same rule as is_gcode_compatible: same model, the X1/P1 family, unknown metadata
+    assert pinned_printer_mismatch("A1", "A1", "Workshop A1") is None
+    assert pinned_printer_mismatch("X1C", "P1S", "Farm P1S") is None
+    assert pinned_printer_mismatch(None, "A1", "Workshop A1") is None
+    assert pinned_printer_mismatch("P1P", "", "Unknown") is None
+
+
+async def _add_pinned_item(ctx, *, sliced_for_model):
+    async with ctx.session_maker() as db:
+        source = PrintArchive(
+            filename="job.3mf",
+            file_path="archives/job.3mf",
+            file_size=10,
+            status="completed",
+            sliced_for_model=sliced_for_model,
+        )
+        db.add(source)
+        await db.flush()
+        item = PrintQueueItem(archive_id=source.id, printer_id=1, status="pending", position=1)
+        db.add(item)
+        await db.commit()
+        return item.id
+
+
+@pytest.mark.asyncio
+async def test_pinned_mismatched_item_is_held_and_never_started(queue_db):
+    """An X1C-sliced job pinned to the H2D: held with the reason, nothing sent."""
+    item_id = await _add_pinned_item(queue_db, sliced_for_model="X1C")
+    scheduler = PrintScheduler()
+    waiting = AsyncMock()
+    idle = MagicMock(return_value=True)
+
+    with (
+        patch.object(scheduler, "_is_printer_idle", idle),
+        patch("backend.app.services.print_scheduler.printer_manager.start_print", MagicMock()) as start,
+    ):
+        await _run_check_queue(queue_db, scheduler, AsyncMock(return_value=(None, None)), waiting)
+
+    start.assert_not_called()
+    idle.assert_not_called()
+    item = await _get_item(queue_db, item_id)
+    assert item.status == "pending"
+    assert item.printer_id == 1
+    assert "sliced for X1C" in item.waiting_reason
+    assert "H2D-1 (H2D)" in item.waiting_reason
+    waiting.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_pinned_matching_item_passes_the_gate(queue_db):
+    """An H2D-sliced job pinned to the H2D goes on to the idle check."""
+    item_id = await _add_pinned_item(queue_db, sliced_for_model="H2D")
+    scheduler = PrintScheduler()
+    idle = MagicMock(return_value=False)
+
+    with patch.object(scheduler, "_is_printer_idle", idle):
+        await _run_check_queue(queue_db, scheduler, AsyncMock(return_value=(None, None)), AsyncMock())
+
+    idle.assert_called()
+    item = await _get_item(queue_db, item_id)
+    assert item.status == "pending"
+    assert "sliced for" not in (item.waiting_reason or "")

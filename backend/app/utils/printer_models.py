@@ -559,6 +559,26 @@ def is_gcode_compatible(sliced_for_model: str | None, target_model: str | None) 
     return any(a in family and b in family for family in GCODE_COMPAT_FAMILIES)
 
 
+def pinned_printer_mismatch(
+    sliced_for_model: str | None, printer_model: str | None, printer_name: str | None = None
+) -> str | None:
+    """Why a file must not go to this one printer, or None when it may.
+
+    The cross-model gate (#2578), applied to a job pinned to one printer as well.
+    G-code for another model runs that model's start sequence: an A1 given P1P
+    G-code was driven to the P1P's purge and wipe positions and stopped in the
+    filament change. Same rule as ``is_gcode_compatible``: unknown metadata
+    passes, and the X1 / P1 family still interchanges.
+    """
+    if is_gcode_compatible(sliced_for_model, printer_model):
+        return None
+    where = f"{printer_name} ({printer_model})" if printer_name else printer_model
+    return (
+        f"File was sliced for {sliced_for_model} and cannot be printed on {where}"
+        f" — slice it again for the {printer_model}"
+    )
+
+
 def normalize_printer_model_id(model_id: str | None) -> str | None:
     """Convert printer_model_id (internal code) to normalized short name.
 

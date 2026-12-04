@@ -528,6 +528,18 @@ export function PrintModal({
   // was opened with (which may already be queued and gone from the list after
   // a refusal), so they offer the model all of them share, or none.
   const selectorModel = isSeparateJobs ? commonModel(candidates) : slicedForModel;
+  // The same gate for printers picked by name (#2578): G-code for another model
+  // runs that model's start sequence on this one. One file here; the backend
+  // refuses each separate job on its own.
+  const pinnedIncompatible = useMemo(
+    () =>
+      isMultiFile || assignmentMode !== 'printer' || !slicedForModel
+        ? []
+        : (printers ?? []).filter(
+            (p) => selectedPrinters.includes(p.id) && !isGcodeCompatible(slicedForModel, p.model),
+          ),
+    [isMultiFile, assignmentMode, slicedForModel, printers, selectedPrinters],
+  );
   // The model gate (#2578) per file: each separate job runs its own file, and
   // the backend refuses each one sliced for an incompatible model. A file that
   // names no model passes, as a single file does.
@@ -1324,6 +1336,14 @@ export function PrintModal({
       showToast(`File was sliced for ${slicedForModel} and cannot be dispatched to ${targetModel} printers`, 'error');
       return;
     }
+    if (pinnedIncompatible.length > 0) {
+      const model = pinnedIncompatible[0].model;
+      showToast(
+        `File was sliced for ${slicedForModel} and cannot be printed on ${model} — slice it again for the ${model}`,
+        'error',
+      );
+      return;
+    }
     if (separateJobsIncompatible.length > 0) {
       showToast(
         t('printModal.multiFile.incompatible', {
@@ -1967,6 +1987,7 @@ export function PrintModal({
     if (!isCrossModel && assignmentMode === 'model' && !targetModel) return false;
     // Cross-model mismatch cannot be queued (#2578); separate jobs per file.
     if (!isMultiFile && assignmentMode === 'model' && !isGcodeCompatible(slicedForModel, targetModel)) return false;
+    if (pinnedIncompatible.length > 0) return false;
     if (separateJobsIncompatible.length > 0) return false;
     // Each listed file's plate comes from the list, in either mode.
     if (isMultiFile && !candidatePlatesReady) return false;
@@ -2000,6 +2021,7 @@ export function PrintModal({
     isMultiFile,
     isSeparateJobs,
     separateJobsIncompatible,
+    pinnedIncompatible,
     candidatePlatesReady,
     billingEnabled,
     loadingCostCenters,
@@ -2362,8 +2384,24 @@ export function PrintModal({
               );
             })}
 
+            {/* A selected printer that cannot run this file's G-code (#2578):
+                a block, not a warning; the Print button stays off. */}
+            {pinnedIncompatible.length > 0 && (
+              <div
+                className="p-3 mb-2 bg-red-50 dark:bg-red-500/10 border border-red-300 dark:border-red-500/30 rounded-lg flex items-center gap-2"
+                data-testid="pinned-model-mismatch"
+              >
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
+                <span className="text-sm text-red-700 dark:text-red-400">
+                  File was sliced for {slicedForModel} and cannot be printed on{' '}
+                  {[...new Set(pinnedIncompatible.map((p) => p.model))].join(', ')} — slice it again for the{' '}
+                  {pinnedIncompatible[0].model}
+                </span>
+              </div>
+            )}
+
             {/* Compatibility warning when sliced model doesn't match selected printer */}
-            {!isSeparateJobs && slicedForModel && assignmentMode === 'printer' && selectedPrinters.length === 1 && (() => {
+            {pinnedIncompatible.length === 0 && !isSeparateJobs && slicedForModel && assignmentMode === 'printer' && selectedPrinters.length === 1 && (() => {
               const selectedPrinter = printers?.find(p => p.id === selectedPrinters[0]);
               if (selectedPrinter && selectedPrinter.model && slicedForModel !== selectedPrinter.model) {
                 return (

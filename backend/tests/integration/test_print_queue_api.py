@@ -1565,6 +1565,21 @@ class TestQueueLibraryFileSupport:
 
     @pytest.mark.asyncio
     @pytest.mark.integration
+    async def test_add_library_file_rejects_pinned_printer_mismatch(
+        self, async_client: AsyncClient, printer_factory, library_file_factory, db_session
+    ):
+        """The gate for a job pinned to one printer reads library metadata too."""
+        printer = await printer_factory(model="A1")
+        lib_file = await library_file_factory(file_metadata={"print_name": "Track", "sliced_for_model": "P1P"})
+
+        response = await async_client.post(
+            "/api/v1/queue/", json={"printer_id": printer.id, "library_file_id": lib_file.id}
+        )
+        assert response.status_code == 400
+        assert "sliced for P1P" in response.json()["detail"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
     async def test_add_to_queue_library_file_with_options(
         self, async_client: AsyncClient, printer_factory, library_file_factory, db_session
     ):
@@ -2283,6 +2298,53 @@ class TestTargetLocationFeature:
         response = await async_client.patch(f"/api/v1/queue/{item.id}", json={"target_model": "X1C"})
         assert response.status_code == 200
         assert response.json()["target_model"] == "X1C"
+
+    # The same gate for a job pinned to one printer. A P1P-sliced file sent
+    # to an A1 ran the P1P's start sequence there and hung in the filament
+    # change; the print dialog only warned.
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
+    async def test_add_to_queue_rejects_pinned_printer_mismatch(
+        self, async_client: AsyncClient, printer_factory, archive_factory, db_session
+    ):
+        printer = await printer_factory(model="A1", name="Workshop A1")
+        archive = await archive_factory(sliced_for_model="P1P")
+
+        response = await async_client.post("/api/v1/queue/", json={"printer_id": printer.id, "archive_id": archive.id})
+        assert response.status_code == 400
+        detail = response.json()["detail"]
+        assert "sliced for P1P" in detail
+        assert "Workshop A1 (A1)" in detail
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
+    async def test_add_to_queue_pinned_allows_same_model_family_and_unknown(
+        self, async_client: AsyncClient, printer_factory, archive_factory, db_session
+    ):
+        """Same model, the X1 / P1 family, and files without metadata still queue."""
+        a1 = await printer_factory(model="A1")
+        p1s = await printer_factory(model="P1S")
+        for printer, sliced_for in [(a1, "A1"), (p1s, "X1C"), (a1, None)]:
+            archive = await archive_factory(sliced_for_model=sliced_for) if sliced_for else await archive_factory()
+            response = await async_client.post(
+                "/api/v1/queue/", json={"printer_id": printer.id, "archive_id": archive.id}
+            )
+            assert response.status_code == 200, (printer.model, sliced_for, response.json())
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
+    async def test_update_rejects_moving_to_mismatched_printer(
+        self, async_client: AsyncClient, printer_factory, archive_factory, queue_item_factory, db_session
+    ):
+        p1p = await printer_factory(model="P1P")
+        a1 = await printer_factory(model="A1")
+        archive = await archive_factory(sliced_for_model="P1P")
+        item = await queue_item_factory(printer_id=p1p.id, archive_id=archive.id)
+
+        response = await async_client.patch(f"/api/v1/queue/{item.id}", json={"printer_id": a1.id})
+        assert response.status_code == 400
+        assert "sliced for P1P" in response.json()["detail"]
 
 
 class TestAbortedStatusNormalisation:

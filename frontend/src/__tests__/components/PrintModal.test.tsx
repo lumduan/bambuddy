@@ -3477,3 +3477,54 @@ describe('PrintModal — "Force color match" on a specific printer is saved (#34
     expect(posted[0].filament_overrides).toEqual([expect.objectContaining(BLACK_FORCED)]);
   });
 });
+
+describe('PrintModal — a printer that cannot run the file is blocked (#2578, pinned)', () => {
+  // The reported case: a MakerWorld project sliced for a P1P, and the only
+  // printer an A1. The picker falls back to listing it and selects it.
+  function serve(slicedFor: string, printers: Array<{ id: number; name: string; model: string }>) {
+    server.use(
+      http.get('/api/v1/printers/', () =>
+        HttpResponse.json(printers.map((p) => ({ ...p, ip_address: '192.168.1.10', enabled: true, is_active: true }))),
+      ),
+      http.get('/api/v1/settings/', () => HttpResponse.json({ currency: 'USD' })),
+      http.get('/api/v1/archives/:id', () => HttpResponse.json({ id: 1, filename: 'track.3mf', sliced_for_model: slicedFor })),
+      http.get('/api/v1/archives/:id/plates', () => HttpResponse.json({ is_multi_plate: false, plates: [] })),
+      http.get('/api/v1/archives/:id/filament-requirements', () => HttpResponse.json({ filaments: [] })),
+      http.get('/api/v1/printers/:id/status', () =>
+        HttpResponse.json({ connected: true, state: 'IDLE', ams: [], vt_tray: [] }),
+      ),
+    );
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('shows the mismatch and keeps Print off for a P1P file on the only printer, an A1', async () => {
+    serve('P1P', [{ id: 1, name: 'Workshop A1', model: 'A1' }]);
+    render(<PrintModal mode="create" archiveId={1} archiveName="Track" onClose={vi.fn()} />);
+
+    const block = await screen.findByTestId('pinned-model-mismatch');
+    expect(block).toHaveTextContent('File was sliced for P1P and cannot be printed on A1');
+    expect(block).toHaveTextContent('slice it again for the A1');
+    expect(screen.getByRole('button', { name: /^print$/i })).toBeDisabled();
+    expect(screen.queryByText(/but printing on/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the yellow warning, not the block, inside the X1 / P1 family', async () => {
+    serve('X1C', [{ id: 1, name: 'Farm P1S', model: 'P1S' }]);
+    render(<PrintModal mode="create" archiveId={1} archiveName="Track" onClose={vi.fn()} />);
+
+    expect(await screen.findByText(/File was sliced for X1C, but printing on P1S/)).toBeInTheDocument();
+    expect(screen.queryByTestId('pinned-model-mismatch')).not.toBeInTheDocument();
+  });
+
+  it('shows nothing when the file was sliced for this printer', async () => {
+    serve('A1', [{ id: 1, name: 'Workshop A1', model: 'A1' }]);
+    render(<PrintModal mode="create" archiveId={1} archiveName="Track" onClose={vi.fn()} />);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: /^print$/i })).toBeEnabled());
+    expect(screen.queryByTestId('pinned-model-mismatch')).not.toBeInTheDocument();
+    expect(screen.queryByText(/but printing on/)).not.toBeInTheDocument();
+  });
+});

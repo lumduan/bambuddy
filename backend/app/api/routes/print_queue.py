@@ -76,6 +76,7 @@ from backend.app.services.queue_item_printer import PRINTER_RESOLVED_DEFAULTS, d
 from backend.app.services.queue_position import lock_queue_positions, max_queue_position
 from backend.app.utils.printer_models import (
     is_gcode_compatible,
+    pinned_printer_mismatch,
 )
 from backend.app.utils.threemf_tools import (
     extract_plate_metadata_from_3mf,
@@ -1243,10 +1244,12 @@ async def add_to_queue(
         ensure_model_target_allowed(current_user, printer_scope)
 
     # Validate printer exists (if assigned)
+    pinned_printer = None
     if data.printer_id is not None:
         printer_scope.ensure(data.printer_id)
         result = await db.execute(select(Printer).where(Printer.id == data.printer_id))
-        if not result.scalar_one_or_none():
+        pinned_printer = result.scalar_one_or_none()
+        if not pinned_printer:
             raise HTTPException(400, "Printer not found")
 
     # Validate target_model has active printers. Skipped for cross-model items:
@@ -1302,6 +1305,19 @@ async def add_to_queue(
                 400,
                 f"File was sliced for {sliced_for} and cannot be dispatched to {target_model_norm} printers",
             )
+
+    # The same gate for a job pinned to one printer: the file has to suit that
+    # printer's model. The scheduler holds such a row too; refusing it here tells
+    # the user while they can still act on it.
+    if pinned_printer is not None:
+        pinned_sliced_for = None
+        if archive:
+            pinned_sliced_for = archive.sliced_for_model
+        elif library_file and library_file.file_metadata:
+            pinned_sliced_for = library_file.file_metadata.get("sliced_for_model")
+        mismatch = pinned_printer_mismatch(pinned_sliced_for, pinned_printer.model, pinned_printer.name)
+        if mismatch:
+            raise HTTPException(400, mismatch)
 
     # Extract filament types for model-based assignment (used by scheduler for validation)
     required_filament_types = None
@@ -2491,8 +2507,24 @@ async def update_queue_item(
     if "printer_id" in update_data and update_data["printer_id"] is not None:
         printer_scope.ensure(update_data["printer_id"])
         result = await db.execute(select(Printer).where(Printer.id == update_data["printer_id"]))
-        if not result.scalar_one_or_none():
+        new_printer = result.scalar_one_or_none()
+        if not new_printer:
             raise HTTPException(400, "Printer not found")
+
+        # Moving a job onto a printer: its file has to suit that printer's model,
+        # the rule the create route applies (#2578, pinned).
+        moved_sliced_for = None
+        if item.archive_id:
+            result = await db.execute(select(PrintArchive.sliced_for_model).where(PrintArchive.id == item.archive_id))
+            moved_sliced_for = result.scalar_one_or_none()
+        elif item.library_file_id:
+            result = await db.execute(select(LibraryFile).where(LibraryFile.id == item.library_file_id))
+            moved_lib = result.scalar_one_or_none()
+            if moved_lib and moved_lib.file_metadata:
+                moved_sliced_for = moved_lib.file_metadata.get("sliced_for_model")
+        mismatch = pinned_printer_mismatch(moved_sliced_for, new_printer.model, new_printer.name)
+        if mismatch:
+            raise HTTPException(400, mismatch)
 
     # Validate target_model has active printers
     if "target_model" in update_data and update_data["target_model"]:

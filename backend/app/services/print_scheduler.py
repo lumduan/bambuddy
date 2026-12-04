@@ -86,6 +86,7 @@ from backend.app.utils.printer_models import (
     is_gcode_compatible,
     is_nozzle_rack_model,
     normalize_printer_model,
+    pinned_printer_mismatch,
 )
 from backend.app.utils.threemf_tools import (
     default_plate_number,
@@ -2264,6 +2265,21 @@ class PrintScheduler:
                             notify=False,
                         )
                         skip_reasons["printer_out_of_scope"] = skip_reasons.get("printer_out_of_scope", 0) + 1
+                        continue
+
+                    # Cross-model gate for a pinned job, the rule the model-based
+                    # branch applies below (#2578). The routes refuse such a job
+                    # up front; this catches every other way a row can get here
+                    # (bulk edits, batches, webhooks, rows from older versions).
+                    # Held, not failed: slicing the file again for this printer
+                    # or moving the job to the right model lets it go.
+                    pinned_name, pinned_model = pinned_printers.get(item.printer_id, ("", ""))
+                    mismatch = pinned_printer_mismatch(
+                        _sliced_for_model(item.archive, item.library_file), pinned_model, pinned_name
+                    )
+                    if mismatch:
+                        await hold_item(item, mismatch)
+                        skip_reasons["sliced_model_mismatch"] = skip_reasons.get("sliced_model_mismatch", 0) + 1
                         continue
 
                     # Held by a sensor interlock (#1148). Checked before the

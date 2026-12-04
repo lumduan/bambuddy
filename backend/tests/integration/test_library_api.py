@@ -968,6 +968,25 @@ class TestLibraryAddToQueueAPI:
 
     @pytest.mark.asyncio
     @pytest.mark.integration
+    async def test_incompatible_named_printer_is_refused_per_file(
+        self, async_client: AsyncClient, printer_factory, on_disk_file_factory, db_session
+    ):
+        """The gate holds for a named printer too: its model has to suit the file."""
+        printer = await printer_factory(model="A1")
+        printer_id = printer.id
+        lib_file = await on_disk_file_factory(file_metadata={"sliced_for_model": "P1P"})
+
+        response = await async_client.post(
+            "/api/v1/library/files/add-to-queue",
+            json={"file_ids": [lib_file.id], "printer_id": printer_id},
+        )
+        assert response.status_code == 400
+        error = response.json()["detail"]["errors"][0]["error"]
+        assert "sliced for P1P" in error
+        assert "slice it again for the A1" in error
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
     async def test_target_model_without_an_active_printer_is_refused(
         self, async_client: AsyncClient, printer_factory, on_disk_file_factory, db_session
     ):
