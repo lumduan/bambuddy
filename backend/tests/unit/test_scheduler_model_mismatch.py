@@ -245,6 +245,9 @@ def test_pinned_printer_mismatch_message():
     assert "sliced for P1P" in reason
     assert "Workshop A1 (A1)" in reason
     assert "slice it again for the A1" in reason
+    # A printer named after its model is not named twice
+    assert "printed on A1 —" in pinned_printer_mismatch("P1P", "A1", "A1")
+    assert "printed on A1 —" in pinned_printer_mismatch("P1P", "A1", None)
     # Same rule as is_gcode_compatible: same model, the X1/P1 family, unknown metadata
     assert pinned_printer_mismatch("A1", "A1", "Workshop A1") is None
     assert pinned_printer_mismatch("X1C", "P1S", "Farm P1S") is None

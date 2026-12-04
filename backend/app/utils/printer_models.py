@@ -572,7 +572,8 @@ def pinned_printer_mismatch(
     """
     if is_gcode_compatible(sliced_for_model, printer_model):
         return None
-    where = f"{printer_name} ({printer_model})" if printer_name else printer_model
+    named = printer_name and printer_name.strip().lower() != printer_model.strip().lower()
+    where = f"{printer_name} ({printer_model})" if named else printer_model
     return (
         f"File was sliced for {sliced_for_model} and cannot be printed on {where}"
         f" — slice it again for the {printer_model}"
