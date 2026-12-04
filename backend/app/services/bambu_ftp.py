@@ -1198,6 +1198,11 @@ class BambuFTPClient:
             with open(local_path, "rb") as f:
                 logger.debug("FTP STOR command starting for %s", remote_path)
                 t0 = time.monotonic()
+                # storbinary() sends TYPE I; the manual transfer must too, or the
+                # file goes in the default type, ASCII, and a server that applies
+                # it rewrites the line-ending bytes of the 3MF. A 4xx/5xx reply
+                # raises, like any other FTP error here.
+                self._ftp.sendcmd("TYPE I")
                 conn = self._ftp.transfercmd(f"STOR {remote_path}")
                 logger.info(
                     "FTP data channel ready in %.1fs (PASV + TLS handshake)",
