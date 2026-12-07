@@ -1679,6 +1679,23 @@ async def _track_from_3mf(
     state = printer_manager.get_status(printer_id) if len(nonzero_slots) == 1 else None
     if state is not None:
         tray_changes = getattr(state, "tray_change_log", []) or []
+        if mapping_source in ("print_cmd", "queue"):
+            # The log never names the mapped tray: it ran out before the start,
+            # or (A1, Batt's fork) the print started on the tray the previous
+            # one ended on, which is never logged. Backport of upstream #3840.
+            from backend.app.utils.tray_split import (
+                single_slot_backup_start,
+                slot_filaments_from_usage,
+                tray_filaments_from_raw,
+            )
+
+            tray_changes = single_slot_backup_start(
+                list(tray_changes),
+                nonzero_slots[0].get("slot_id", 0),
+                slot_to_tray,
+                tray_filaments_from_raw(getattr(state, "raw_data", None), tray_layout),
+                slot_filaments_from_usage(nonzero_slots),
+            )
     elif len(nonzero_slots) > 1:
         # Multi-material print: every filament change moves tray_now, so the
         # log can't be read as "this slot moved to that tray" and splitting
