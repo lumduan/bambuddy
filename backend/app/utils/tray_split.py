@@ -162,6 +162,35 @@ def slot_filaments_from_usage(filament_usage: list | None) -> dict[int, tuple[st
     return filaments
 
 
+def spool_filament(spool: object) -> tuple[str, str]:
+    """``(MATERIAL, RRGGBB)`` of an inventory spool; unknown values read as ``""``."""
+    material = getattr(spool, "material", None)
+    material = material.strip().upper() if isinstance(material, str) else ""
+    return material, _norm_colour(getattr(spool, "rgba", None))
+
+
+def fill_unknown_trays(
+    tray_filaments: dict[int, tuple[str, str]],
+    start_spool_filaments: dict[int, tuple[str, str]],
+) -> dict[int, tuple[str, str]]:
+    """Batt's fork, not upstream: a tray that reports no filament takes its start spool's.
+
+    An AMS tray that ran out reports ``tray_type`` and ``tray_color`` as ``""``
+    when the print completes, so the split check falls back to the slicer's
+    filament, and a slicer colour is often a placeholder: every Zaino file says
+    ``#000000`` for Dark Gray ``#515151`` PETG. Zaino P1, 2026-12-08: tray 1 ran
+    out at layer 334 of 507 and the backup tray 0 finished it, but the check
+    read the backup as another filament and the whole print went to tray 1's
+    spool. The inventory spool assigned to that tray when the print started
+    names the filament that was really there. Known trays are left as they are.
+    """
+    filled = dict(tray_filaments)
+    for tray, filament in start_spool_filaments.items():
+        if not all(filled.get(tray, ("", ""))) and all(filament):
+            filled[tray] = filament
+    return filled
+
+
 def _filaments_differ(a: tuple[str, str], b: tuple[str, str]) -> bool:
     """Both known and not the same filament; unknown values (an emptied tray may report nothing) do not count."""
     return all(a) and all(b) and a != b

@@ -1684,16 +1684,29 @@ async def _track_from_3mf(
             # or (A1, Batt's fork) the print started on the tray the previous
             # one ended on, which is never logged. Backport of upstream #3840.
             from backend.app.utils.tray_split import (
+                fill_unknown_trays,
                 single_slot_backup_start,
                 slot_filaments_from_usage,
+                spool_filament,
                 tray_filaments_from_raw,
             )
 
+            tray_filaments = tray_filaments_from_raw(getattr(state, "raw_data", None), tray_layout)
+            # Batt's fork: a tray that ran out reports no filament at the end; use
+            # the spool assigned to it when the print started (Zaino P1, 2026-12-08).
+            start_spool_filaments: dict[int, tuple[str, str]] = {}
+            for (snap_ams_id, snap_tray_id), snap_spool_id in (spool_assignments or {}).items():
+                snap_tray = tray_layout.tray_from_slot_key(snap_ams_id, snap_tray_id)
+                if all(tray_filaments.get(snap_tray, ("", ""))):
+                    continue
+                snap_spool = await db.get(Spool, snap_spool_id)
+                if snap_spool is not None:
+                    start_spool_filaments[snap_tray] = spool_filament(snap_spool)
             tray_changes = single_slot_backup_start(
                 list(tray_changes),
                 nonzero_slots[0].get("slot_id", 0),
                 slot_to_tray,
-                tray_filaments_from_raw(getattr(state, "raw_data", None), tray_layout),
+                fill_unknown_trays(tray_filaments, start_spool_filaments),
                 slot_filaments_from_usage(nonzero_slots),
             )
     elif len(nonzero_slots) > 1:
