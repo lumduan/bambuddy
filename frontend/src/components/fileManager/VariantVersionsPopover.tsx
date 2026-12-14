@@ -246,7 +246,7 @@ export function VariantVersionsPopover({
         }
         className={
           phone
-            ? 'fixed inset-x-0 bottom-0 z-[46] max-h-[70vh] flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-bambu-dark-tertiary bg-bambu-dark-secondary shadow-2xl'
+            ? 'fixed inset-x-0 bottom-0 z-[46] max-h-[70dvh] flex flex-col overflow-hidden rounded-t-2xl border border-b-0 border-bambu-dark-tertiary bg-bambu-dark-secondary shadow-2xl'
             : 'z-[46] flex flex-col overflow-hidden rounded-lg border border-bambu-dark-tertiary bg-bambu-dark-secondary shadow-xl'
         }
       >

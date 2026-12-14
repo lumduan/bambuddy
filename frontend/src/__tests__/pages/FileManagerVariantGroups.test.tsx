@@ -429,7 +429,7 @@ describe('version groups in the File Manager', () => {
           const { user, toggle, popover } = await open();
           expect(popover).toHaveAttribute('data-testid', 'variant-versions-sheet');
           expect(popover.className).toContain('inset-x-0');
-          expect(popover.className).toContain('max-h-[70vh]');
+          expect(popover.className).toContain('max-h-[70dvh]');
           expect(within(popover).getByText('Versions of Vase')).toBeInTheDocument();
           expect(within(popover).getAllByTestId('variant-member-line')).toHaveLength(3);
           expect(screen.getByTestId('variant-versions-backdrop')).toBeInTheDocument();

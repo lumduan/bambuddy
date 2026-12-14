@@ -94,7 +94,7 @@ export function ExternalSlotSettingsModal({ printerId, slots, settings, onClose 
       }}
     >
       <Card
-        className="w-full max-w-md max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto"
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
